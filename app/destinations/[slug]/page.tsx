@@ -137,7 +137,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
       </nav>
 
       <article>
-        <header className="group relative isolate min-h-[390px] overflow-hidden rounded-[2rem] bg-[#123d32] shadow-[0_24px_70px_rgba(15,61,46,.18)] sm:min-h-[470px] lg:min-h-[540px]">
+        <header className="group relative isolate min-h-[350px] overflow-hidden rounded-[1.5rem] sm:min-h-[470px] sm:rounded-[2rem] bg-[#123d32] shadow-[0_24px_70px_rgba(15,61,46,.18)] sm:min-h-[470px] lg:min-h-[540px]">
           {hasText(item.coverImage) ? (
             <Image
               src={item.coverImage}
@@ -150,7 +150,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           ) : null}
           <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/5" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
-          <div className="relative flex min-h-[390px] items-end p-6 sm:min-h-[470px] sm:p-10 lg:min-h-[540px] lg:p-16">
+          <div className="relative flex min-h-[350px] items-end p-5 sm:min-h-[470px] sm:p-10 lg:min-h-[540px] lg:p-16">
             <div className="max-w-4xl text-white">
               <span className="inline-flex items-center rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-extrabold uppercase tracking-[.18em] text-white backdrop-blur-md">
                 {t.guide}
@@ -158,7 +158,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               {hasText(location) ? (
                 <p className="mt-5 text-sm font-bold text-white/80 sm:text-base">{location}</p>
               ) : null}
-              <h1 className="mt-3 text-5xl font-black leading-[1.02] tracking-tight sm:text-6xl lg:text-8xl">
+              <h1 className="mt-3 break-words text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-8xl">
                 {name}
               </h1>
               {hasText(intro) ? (
@@ -175,6 +175,14 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             </div>
           </div>
         </header>
+
+        <div className="mx-auto mt-6 max-w-[1280px] scroll-mt-6 rounded-[1.75rem] border border-orange-100 bg-gradient-to-br from-orange-50/80 via-white to-emerald-50/60 p-4 shadow-[0_14px_42px_rgba(15,23,42,.06)] sm:mt-8 sm:p-6 lg:p-8">
+          <AffiliateWidgetSection
+            widgets={affiliateWidgets}
+            title={t.partners}
+            locale={locale}
+          />
+        </div>
 
         <div
           id="destination-content"
@@ -328,13 +336,6 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           </aside>
         </div>
 
-        <div className="mx-auto mt-12 max-w-[1280px]">
-          <AffiliateWidgetSection
-            widgets={affiliateWidgets}
-            title={t.partners}
-            locale={locale}
-          />
-        </div>
       </article>
     </main>
   );
