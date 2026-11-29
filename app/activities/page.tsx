@@ -3,6 +3,7 @@ import Image from "next/image";
 import Script from "next/script";
 import { Compass, Search, SlidersHorizontal } from "lucide-react";
 import { ActivityCard } from "@/components/activity-card";
+import { ViatorActivitySearch } from "@/components/viator-activity-search";
 import { AffiliateWidgetRenderer, AffiliateWidgetSection } from "@/components/affiliate-widget-renderer";
 import { ACTIVITY_TYPES } from "@/lib/activity-types";
 import { getActivityFilterOptions, getPublishedActivities } from "@/lib/activity";
