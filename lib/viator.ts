@@ -102,7 +102,6 @@ export async function searchViatorProducts({
       currency: "USD",
     }),
     next: { revalidate: 1800, tags: [`viator-search-${safeQuery.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`] },
-    signal: AbortSignal.timeout(12000),
   });
 
   if (!response.ok) {
