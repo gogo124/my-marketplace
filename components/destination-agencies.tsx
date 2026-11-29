@@ -48,7 +48,7 @@ export default function DestinationAgencies({ agencies, locale }: { agencies: an
   }[locale];
   const items = Array.isArray(agencies) ? agencies : [];
 
-  return <div className="grid gap-4 md:grid-cols-2">
+  return <>
     {items.map((agency: any, index: number) => {
       const name = String(agency?.name || "Agency").trim();
       const logo = safeExternalUrl(agency?.logo);
@@ -57,17 +57,17 @@ export default function DestinationAgencies({ agencies, locale }: { agencies: an
       const instagramText = instagramLabel(agency?.instagram);
       const whatsapp = whatsappHref(agency?.whatsapp);
       const whatsappText = whatsappDisplay(agency?.whatsapp);
-      return <article key={agency?._id || `${name}-${index}`} className="flex min-h-[190px] flex-col rounded-2xl border border-ink/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      return <article key={agency?._id || `${name}-${index}`} className="flex h-[250px] min-h-[250px] w-full max-w-[250px] flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
         <div className="flex items-center gap-4">
-          {logo ? <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-ink/10 bg-sand"><Image src={logo} alt={`${name} logo`} fill sizes="64px" className="object-cover" /></div> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-sand text-xl font-black text-forest" aria-hidden="true">{name.charAt(0).toUpperCase()}</div>}
+          {logo ? <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-ink/10 bg-sand"><Image src={logo} alt={`${name} logo`} fill sizes="64px" className="object-cover" /></div> : <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sand text-xl font-black text-forest" aria-hidden="true">{name.charAt(0).toUpperCase()}</div>}
           <div className="min-w-0"><p className="text-xs font-black uppercase tracking-[.18em] text-clay">{copy.title}</p><h3 className="mt-1 truncate text-xl font-black">{name}</h3></div>
         </div>
-        <div className="mt-auto space-y-2 pt-6">
+        <div className="mt-auto space-y-2 pt-4">
           {instagram && instagramText ? <a href={instagram} target="_blank" rel="noopener noreferrer" className="flex w-fit max-w-full items-center gap-2 text-sm font-bold text-ink/70 transition hover:text-forest" aria-label={`Instagram ${instagramText}`}><InstagramIcon /><span className="truncate">{instagramText}</span></a> : null}
           {whatsapp && whatsappText ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex w-fit max-w-full items-center gap-2 text-sm font-bold text-ink/70 transition hover:text-forest" aria-label={`WhatsApp ${whatsappText}`}><WhatsAppIcon /><span className="truncate">{whatsappText}</span></a> : null}
           {bookingUrl ? <div className="flex justify-end pt-1"><a href={bookingUrl} target="_blank" rel="noopener noreferrer" aria-label={`${copy.book} - ${name}`} className="rounded-xl bg-forest px-5 py-2.5 text-sm font-black text-white transition hover:opacity-90">{copy.book}</a></div> : null}
         </div>
       </article>;
     })}
-  </div>;
+  </>;
 }
