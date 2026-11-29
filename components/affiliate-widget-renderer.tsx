@@ -74,12 +74,12 @@ function ProviderWidget({ widget, parsed }: { widget: Widget; parsed: ProviderEm
     return () => observer?.disconnect();
   }, [script]);
 
-  return <div ref={containerRef} className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card">
-    <div className="border-b border-ink/5 px-5 py-4">
+  return <div ref={containerRef} className="min-w-0 w-full overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-card sm:rounded-[1.5rem]">
+    <div className="border-b border-ink/5 px-4 py-3 sm:px-5 sm:py-4">
       <p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{widget.provider || "Partner"}</p>
       <h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || "Partner offer"}</h3>
     </div>
-    <div className="min-w-0 overflow-hidden p-2 sm:p-3">
+    <div className="min-w-0 w-full overflow-hidden p-2 sm:p-3">
       {parsed.kind === "viator" ? <div {...parsed.attrs} /> : null}
       {parsed.kind === "getyourguide" ? <div {...parsed.attrs} /> : null}
       {parsed.kind === "booking" ? <ins className="bookingaff" {...parsed.attrs} /> : null}
@@ -104,7 +104,7 @@ export function AffiliateWidgetRenderer({ widget, locale = "en" }: { widget: Wid
   }
 
   if (!embed) return null;
-  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{providerLabel}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || labels.offer} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[320px] w-full max-w-full border-0" /></div></div>;
+  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{providerLabel}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || labels.offer} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[280px] w-full max-w-full border-0 sm:min-h-[320px]" /></div></div>;
 
   return <ProviderWidget widget={widget} parsed={embed} />;
 }
@@ -113,5 +113,5 @@ export function AffiliateWidgetSection({ widgets, title = "Partner offers", loca
   const unique = widgets.filter((widget, index, list) => list.findIndex((item) => String(item._id || item.name) === String(widget._id || widget.name)) === index);
   if (!unique.length) return null;
   const labels = widgetCopy[locale];
-  return <section className="space-y-5"><div><p className="text-xs font-black uppercase tracking-[.25em] text-clay">{labels.eyebrow}</p><h2 className="mt-2 text-3xl font-black tracking-[-.03em] text-ink sm:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-ink/55">{labels.description}</p></div><div className="grid min-w-0 gap-5 md:grid-cols-2">{unique.map((widget) => <AffiliateWidgetRenderer key={String(widget._id || widget.name)} widget={widget} locale={locale} />)}</div></section>;
+  return <section className="min-w-0 space-y-4 sm:space-y-5"><div><p className="text-[11px] font-black uppercase tracking-[.2em] text-clay">{labels.eyebrow}</p><h2 className="mt-2 text-2xl font-black leading-tight tracking-[-.03em] text-ink sm:text-3xl lg:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-ink/65 sm:leading-7">{labels.description}</p></div><div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">{unique.map((widget) => <AffiliateWidgetRenderer key={String(widget._id || widget.name)} widget={widget} locale={locale} />)}</div></section>;
 }
