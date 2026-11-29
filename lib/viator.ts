@@ -93,7 +93,7 @@ export async function searchViatorProducts({
     headers: {
       "exp-api-key": key,
       "Accept": API_VERSION,
-      "Accept-Language": language === "fr" ? "fr-FR" : language === "ar" ? "ar" : "en-US",
+      "Accept-Language": language === "fr" ? "fr" : "en-US",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
