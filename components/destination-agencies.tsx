@@ -1,5 +1,17 @@
+"use client";
+
 import Image from "next/image";
-import { safeExternalUrl } from "@/lib/destinations";
+
+function safeExternalUrl(value: unknown) {
+  const raw = String(value || "").trim();
+  if (!raw || raw.startsWith("//") || /[\\u0000-\\u001F\\u007F]/.test(raw)) return "";
+  try {
+    const url = new URL(raw);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
 
 function whatsappHref(value: unknown) {
   const raw = String(value || "").trim();
