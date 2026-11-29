@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DestinationGallery from "@/components/destination-gallery";
-import DestinationAgencies from "@/components/destination-agencies";
 import { AffiliateWidgetSection } from "@/components/affiliate-widget-renderer";
 import { getDestinationBySlug } from "@/lib/destinations";
 import { getPublishedAffiliateWidgets } from "@/lib/affiliate-widgets";
@@ -137,7 +136,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
       </nav>
 
       <article>
-        <header className="group relative isolate min-h-[350px] overflow-hidden rounded-[1.5rem] sm:min-h-[470px] sm:rounded-[2rem] bg-[#123d32] shadow-[0_24px_70px_rgba(15,61,46,.18)] sm:min-h-[470px] lg:min-h-[540px]">
+        <header className="group relative isolate min-h-[350px] overflow-hidden rounded-[1.5rem] bg-[#123d32] shadow-[0_24px_70px_rgba(15,61,46,.18)] sm:min-h-[470px] sm:rounded-[2rem] lg:min-h-[540px]">
           {hasText(item.coverImage) ? (
             <Image
               src={item.coverImage}
@@ -181,6 +180,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
             widgets={affiliateWidgets}
             title={t.partners}
             locale={locale}
+            agencies={agencies}
           />
         </div>
 
@@ -320,19 +320,6 @@ export default async function DestinationPage({ params, searchParams }: PageProp
               </section>
             ) : null}
 
-            {agencies.length ? (
-              <section className="scroll-mt-6 overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_38px_rgba(15,23,42,.05)]">
-                <div className="border-b border-slate-100 bg-gradient-to-r from-[#f0f7f3] to-white px-5 py-5">
-                  <p className="text-[11px] font-black uppercase tracking-[.18em] text-orange-600">
-                    Moroccan Trip
-                  </p>
-                  <h2 className="mt-1 text-xl font-black text-slate-900">{t.agencies}</h2>
-                </div>
-                <div className="p-4">
-                  <DestinationAgencies agencies={agencies} locale={locale} />
-                </div>
-              </section>
-            ) : null}
           </aside>
         </div>
 
