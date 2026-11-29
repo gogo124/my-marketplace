@@ -3,11 +3,18 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { getSafeAffiliateEmbed, APPROVED_WIDGET_SCRIPTS } from "@/lib/affiliate-widget-embed";
 
+type Locale = "ar" | "fr" | "en";
 type Widget = { _id?: string; name?: string; provider?: "Viator" | "GetYourGuide" | "Tripadvisor" | "Booking" | "Other"; type?: string; embedCode?: string; affiliateUrl?: string; active?: boolean };
 type ProviderEmbed = Exclude<ReturnType<typeof getSafeAffiliateEmbed>, { kind: "iframe" } | null>;
 
 const loadedScripts = new Set<string>();
 const loadingScripts = new Map<string, Promise<void>>();
+
+const widgetCopy = {
+  ar: { partner: "شريك", offer: "عرض الشريك", view: "استكشف العروض", eyebrow: "شركاء الحجز", description: "قارن بين التجارب وخيارات الحجز التي يقدمها شركاؤنا دون مغادرة صفحة الوجهة." },
+  fr: { partner: "Partenaire", offer: "Offre partenaire", view: "Voir les offres", eyebrow: "Partenaires affiliés", description: "Comparez les expériences et les options de réservation de nos partenaires sans quitter cette page." },
+  en: { partner: "Partner", offer: "Partner offer", view: "View offers", eyebrow: "Affiliate partners", description: "Compare partner experiences and booking options without leaving the discovery flow." },
+} as const;
 
 function loadProviderScript(src: string) {
   if (loadedScripts.has(src)) return Promise.resolve();
@@ -80,9 +87,10 @@ function ProviderWidget({ widget, parsed }: { widget: Widget; parsed: ProviderEm
   </div>;
 }
 
-export function AffiliateWidgetRenderer({ widget }: { widget: Widget }) {
+export function AffiliateWidgetRenderer({ widget, locale = "en" }: { widget: Widget; locale?: Locale }) {
   const active = widget.active !== false;
   const provider = widget.provider || "Other";
+  const labels = widgetCopy[locale];
   const embed = useMemo(() => widget.type === "affiliate_link" ? null : getSafeAffiliateEmbed(provider, widget.embedCode || ""), [provider, widget.embedCode, widget.type]);
   if (!active) return null;
 
@@ -90,18 +98,19 @@ export function AffiliateWidgetRenderer({ widget }: { widget: Widget }) {
     try {
       const url = new URL(widget.affiliateUrl || "");
       if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider} partner</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || "Partner offer"}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">View offers</Link></div>;
+      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider} {labels.partner.toLowerCase()}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">{labels.view}</Link></div>;
     } catch { return null; }
   }
 
   if (!embed) return null;
-  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || "Partner offer"}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || "Affiliate widget"} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[320px] w-full max-w-full border-0" /></div></div>;
+  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || labels.offer} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[320px] w-full max-w-full border-0" /></div></div>;
 
   return <ProviderWidget widget={widget} parsed={embed} />;
 }
 
-export function AffiliateWidgetSection({ widgets, title = "Partner offers" }: { widgets: Widget[]; title?: string }) {
+export function AffiliateWidgetSection({ widgets, title = "Partner offers", locale = "en" }: { widgets: Widget[]; title?: string; locale?: Locale }) {
   const unique = widgets.filter((widget, index, list) => list.findIndex((item) => String(item._id || item.name) === String(widget._id || widget.name)) === index);
   if (!unique.length) return null;
-  return <section className="space-y-5"><div><p className="text-xs font-black uppercase tracking-[.25em] text-clay">Affiliate partners</p><h2 className="mt-2 text-3xl font-black tracking-[-.03em] text-ink sm:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-ink/55">Compare partner experiences and booking options without leaving the discovery flow.</p></div><div className="grid min-w-0 gap-5 md:grid-cols-2">{unique.map((widget) => <AffiliateWidgetRenderer key={String(widget._id || widget.name)} widget={widget} />)}</div></section>;
+  const labels = widgetCopy[locale];
+  return <section className="space-y-5"><div><p className="text-xs font-black uppercase tracking-[.25em] text-clay">{labels.eyebrow}</p><h2 className="mt-2 text-3xl font-black tracking-[-.03em] text-ink sm:text-4xl">{title}</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-ink/55">{labels.description}</p></div><div className="grid min-w-0 gap-5 md:grid-cols-2">{unique.map((widget) => <AffiliateWidgetRenderer key={String(widget._id || widget.name)} widget={widget} locale={locale} />)}</div></section>;
 }
