@@ -98,7 +98,7 @@ export function AffiliateWidgetRenderer({ widget, locale = "en" }: { widget: Wid
     try {
       const url = new URL(widget.affiliateUrl || "");
       if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider} {labels.partner.toLowerCase()}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">{labels.view}</Link></div>;
+      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider === "Other" ? labels.partner : `${provider} ${labels.partner.toLowerCase()}`}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">{labels.view}</Link></div>;
     } catch { return null; }
   }
 
