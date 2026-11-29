@@ -332,6 +332,7 @@ export default async function DestinationPage({ params, searchParams }: PageProp
           <AffiliateWidgetSection
             widgets={affiliateWidgets}
             title={t.partners}
+            locale={locale}
           />
         </div>
       </article>
