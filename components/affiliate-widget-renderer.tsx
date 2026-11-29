@@ -91,6 +91,7 @@ export function AffiliateWidgetRenderer({ widget, locale = "en" }: { widget: Wid
   const active = widget.active !== false;
   const provider = widget.provider || "Other";
   const labels = widgetCopy[locale];
+  const providerLabel = provider === "Other" ? labels.partner : provider;
   const embed = useMemo(() => widget.type === "affiliate_link" ? null : getSafeAffiliateEmbed(provider, widget.embedCode || ""), [provider, widget.embedCode, widget.type]);
   if (!active) return null;
 
@@ -98,12 +99,12 @@ export function AffiliateWidgetRenderer({ widget, locale = "en" }: { widget: Wid
     try {
       const url = new URL(widget.affiliateUrl || "");
       if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider === "Other" ? labels.partner : `${provider} ${labels.partner.toLowerCase()}`}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">{labels.view}</Link></div>;
+      return <div className="min-w-0 rounded-[1.5rem] border border-ink/10 bg-white p-5 shadow-card"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{providerLabel === labels.partner ? providerLabel : `${providerLabel} ${labels.partner.toLowerCase()}`}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3><Link href={url.toString()} target="_blank" rel="nofollow sponsored noopener" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-forest px-5 py-3 text-sm font-black text-white transition hover:bg-clay">{labels.view}</Link></div>;
     } catch { return null; }
   }
 
   if (!embed) return null;
-  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{provider}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || labels.offer} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[320px] w-full max-w-full border-0" /></div></div>;
+  if (embed.kind === "iframe") return <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-ink/10 bg-white shadow-card"><div className="border-b border-ink/5 px-5 py-4"><p className="text-[10px] font-black uppercase tracking-[.22em] text-clay">{providerLabel}</p><h3 className="mt-1 line-clamp-2 text-lg font-black text-ink">{widget.name || labels.offer}</h3></div><div className="min-w-0 overflow-hidden"><iframe src={embed.src} title={widget.name || labels.offer} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" className="block min-h-[320px] w-full max-w-full border-0" /></div></div>;
 
   return <ProviderWidget widget={widget} parsed={embed} />;
 }
