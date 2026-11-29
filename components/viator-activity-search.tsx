@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, LoaderCircle, MapPin, Search, Star } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n";
 
@@ -66,7 +66,7 @@ export function ViatorActivitySearch({ locale }: { locale: SiteLocale }) {
 
   useEffect(() => { void runSearch("Morocco"); }, [runSearch]);
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void runSearch(query);
   };
