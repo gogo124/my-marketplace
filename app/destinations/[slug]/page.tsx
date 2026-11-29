@@ -11,25 +11,74 @@ import { getDirection, localizeField, resolveLocale, withLocale } from "@/lib/i1
 import { buildPageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-type PageProps = { params: Promise<{ slug: string }>; searchParams: Promise<{ lang?: string }> };
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ lang?: string }>;
+};
+
+const copy = {
+  ar: {
+    all: "كل الوجهات",
+    guide: "دليل الوجهة",
+    gallery: "معرض الصور",
+    agencies: "وكالات محلية مقترحة",
+    tip: "نصيحة سفر",
+    partners: "عروض وتجارب مرتبطة بالوجهة",
+    intro: "اكتشف هذه الوجهة",
+  },
+  fr: {
+    all: "Toutes les destinations",
+    guide: "Guide de destination",
+    gallery: "Galerie photos",
+    agencies: "Agences locales recommandées",
+    tip: "Conseil voyage",
+    partners: "Offres et expériences liées à cette destination",
+    intro: "À propos de cette destination",
+  },
+  en: {
+    all: "All destinations",
+    guide: "Destination guide",
+    gallery: "Photo gallery",
+    agencies: "Recommended local agencies",
+    tip: "Travel tip",
+    partners: "Experiences and offers for this destination",
+    intro: "About this destination",
+  },
+} as const;
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const { lang } = await searchParams;
   const locale = resolveLocale(lang);
   const item: any = await getDestinationBySlug(slug);
-  if (!item) return { title: "Destination not found | Moroccan Trip", robots: { index: false, follow: true } };
+
+  if (!item) {
+    return {
+      title: "Destination not found | Moroccan Trip",
+      robots: { index: false, follow: true },
+    };
+  }
+
   const articleText = Array.isArray(item.article)
     ? item.article
-        .map((section: any) => localizeField(section?.body, locale) || localizeField(section?.title, locale))
+        .map((section: any) =>
+          localizeField(section?.body, locale) || localizeField(section?.title, locale),
+        )
         .filter(Boolean)
         .join(" ")
     : "";
+
   const description =
     localizeField(item.seoDescription, locale) ||
     localizeField(item.shortDescription, locale) ||
     localizeField(item.intro, locale) ||
     articleText;
+
   return buildPageMetadata({
     title: localizeField(item.seoTitle, locale) || localizeField(item.name, locale),
     description,
@@ -43,68 +92,248 @@ export default async function DestinationPage({ params, searchParams }: PageProp
   const { slug } = await params;
   const { lang } = await searchParams;
   const locale = resolveLocale(lang);
-  const copy = {
-    ar: { all: "كل الوجهات", gallery: "معرض الصور", agencies: "وكالات الرحلات", tip: "نصيحة سفر" },
-    fr: { all: "Toutes les destinations", gallery: "Galerie", agencies: "Agences", tip: "Conseil voyage" },
-    en: { all: "All destinations", gallery: "Gallery", agencies: "Agencies", tip: "Travel tip" },
-  } as const;
   const t = copy[locale];
+
   const item: any = await getDestinationBySlug(slug);
   if (!item) notFound();
 
-  const [affiliateWidgets] = await Promise.all([
-    getPublishedAffiliateWidgets("destinations", slug, false),
-  ]);
+  // Global destination widgets and widgets assigned specifically to this destination.
+  // If the widget database lookup fails, the editorial destination page still renders.
+  let affiliateWidgets: any[] = [];
+  try {
+    affiliateWidgets = await getPublishedAffiliateWidgets("destinations", slug, true);
+  } catch (error) {
+    console.error("[destination] Failed to load affiliate widgets.", error);
+  }
 
   const name = localizeField(item.name, locale, "Morocco destination");
   const location = localizeField(item.location, locale);
   const intro = localizeField(item.intro, locale) || localizeField(item.shortDescription, locale);
   const article = Array.isArray(item.article) ? item.article : [];
-  const gallery = Array.isArray(item.gallery) ? item.gallery.filter((image: any) => typeof image?.url === "string" && image.url.trim()) : [];
+  const gallery = Array.isArray(item.gallery)
+    ? item.gallery.filter((image: any) => hasText(image?.url))
+    : [];
   const agencies = Array.isArray(item.destinationAgencies)
-    ? item.destinationAgencies.filter((entry: any) => entry?.name)
+    ? item.destinationAgencies.filter((agency: any) => hasText(agency?.name))
     : [];
 
   return (
-    <main dir={getDirection(locale)} className="page-shell max-w-[1320px] pb-24">
-      <Link href={withLocale("/destinations", locale)} className="mb-6 inline-flex text-sm font-black text-ink/55 hover:text-forest">← {t.all}</Link>
+    <main
+      dir={getDirection(locale)}
+      className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-10"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-5 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-500"
+      >
+        <Link
+          href={withLocale("/destinations", locale)}
+          className="rounded-full px-3 py-2 transition hover:bg-white hover:text-orange-600"
+        >
+          ← {t.all}
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-slate-800">{name}</span>
+      </nav>
+
       <article>
-        <header className="relative min-h-[560px] overflow-hidden rounded-[2.5rem] bg-forest">
-          {item.coverImage ? <Image src={item.coverImage} alt={name} fill priority sizes="100vw" className="object-cover" /> : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
-          <div className="relative flex min-h-[560px] items-end p-7 sm:p-12 lg:p-16">
+        <header className="group relative isolate min-h-[390px] overflow-hidden rounded-[2rem] bg-[#123d32] shadow-[0_24px_70px_rgba(15,61,46,.18)] sm:min-h-[470px] lg:min-h-[540px]">
+          {hasText(item.coverImage) ? (
+            <Image
+              src={item.coverImage}
+              alt={name}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover transition duration-700 group-hover:scale-[1.025]"
+            />
+          ) : null}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/5" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+          <div className="relative flex min-h-[390px] items-end p-6 sm:min-h-[470px] sm:p-10 lg:min-h-[540px] lg:p-16">
             <div className="max-w-4xl text-white">
-              {location ? <p className="text-sm font-bold text-white/70">{location}</p> : null}
-              <h1 className="mt-4 text-5xl font-black leading-none tracking-tight sm:text-7xl">{name}</h1>
-              {intro ? <p className="mt-6 max-w-3xl text-lg leading-8 text-white/80">{intro}</p> : null}
+              <span className="inline-flex items-center rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-extrabold uppercase tracking-[.18em] text-white backdrop-blur-md">
+                {t.guide}
+              </span>
+              {hasText(location) ? (
+                <p className="mt-5 text-sm font-bold text-white/80 sm:text-base">{location}</p>
+              ) : null}
+              <h1 className="mt-3 text-5xl font-black leading-[1.02] tracking-tight sm:text-6xl lg:text-8xl">
+                {name}
+              </h1>
+              {hasText(intro) ? (
+                <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-white/90 sm:text-lg sm:leading-8">
+                  {intro}
+                </p>
+              ) : null}
+              <a
+                href="#destination-content"
+                className="mt-7 inline-flex items-center rounded-full bg-orange-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-orange-950/20 transition hover:-translate-y-0.5 hover:bg-orange-600"
+              >
+                {t.intro} <span className="ms-2" aria-hidden="true">↓</span>
+              </a>
             </div>
           </div>
         </header>
 
-        {gallery.length ? <section className="mx-auto mt-12 max-w-6xl"><h2 className="text-2xl font-black">{t.gallery}</h2><div className="mt-5"><DestinationGallery images={gallery} alt={name} /></div></section> : null}
+        <div
+          id="destination-content"
+          className="mx-auto mt-8 grid max-w-[1280px] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10"
+        >
+          <div className="min-w-0 space-y-8">
+            {article.length ? (
+              <section className="rounded-[1.75rem] border border-slate-200/70 bg-white p-5 shadow-[0_12px_38px_rgba(15,23,42,.045)] sm:p-8 lg:p-10">
+                <div className="mb-7 flex items-center gap-3">
+                  <span className="h-8 w-1.5 rounded-full bg-orange-500" />
+                  <span className="text-xs font-black uppercase tracking-[.2em] text-orange-600">
+                    {t.guide}
+                  </span>
+                </div>
+                <div className="destination-article space-y-9">
+                  {article.map((section: any, index: number) => {
+                    const title = localizeField(section?.title, locale);
+                    const body = localizeField(section?.body, locale);
 
-        {agencies.length ? <section className="mx-auto mt-10 max-w-6xl"><div className="flex items-end justify-between gap-4"><h2 className="text-2xl font-black">{t.agencies}</h2><span className="text-xs font-bold text-ink/40">{agencies.length}</span></div><div className="mt-4"><DestinationAgencies agencies={agencies} locale={locale} /></div></section> : null}
+                    if (section?.type === "image" && hasText(section.imageUrl)) {
+                      return (
+                        <section key={section._id || index}>
+                          <figure>
+                            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-slate-100">
+                              <Image
+                                src={section.imageUrl}
+                                alt={localizeField(section.caption, locale) || name}
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 850px"
+                                className="object-cover"
+                              />
+                            </div>
+                            {hasText(localizeField(section.caption, locale)) ? (
+                              <figcaption className="mt-3 text-center text-sm text-slate-500">
+                                {localizeField(section.caption, locale)}
+                              </figcaption>
+                            ) : null}
+                          </figure>
+                        </section>
+                      );
+                    }
 
-        <div className="mx-auto mt-14 max-w-6xl"><div className="space-y-10">{article.map((section: any, index: number) => {
-          const title = localizeField(section?.title, locale);
-          const body = localizeField(section?.body, locale);
-          if (section?.type === "image" && section.imageUrl) return <section key={section._id || index}><figure><div className="relative aspect-video overflow-hidden rounded-[2rem]"><Image src={section.imageUrl} alt={localizeField(section.caption, locale) || name} fill sizes="1200px" className="object-cover" /></div></figure></section>;
-          if (section?.type === "quote" && body) return <blockquote key={section._id || index} className="border-s-4 border-clay bg-sand/40 px-7 py-6 text-xl font-bold leading-9">{body}</blockquote>;
-          if (section?.type === "list") { const items = Array.isArray(section.items) ? section.items.map((x: any) => localizeField(x, locale)).filter((x: any) => x) : []; return <section key={section._id || index}>{title ? <h2 className="text-3xl font-black">{title}</h2> : null}{items.length ? <ul className="mt-3 list-disc space-y-2 ps-6 leading-8 text-ink/70">{items.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul> : null}</section>; }
-          if (section?.type === "tip") return title || body ? <section key={section._id || index} className="rounded-2xl bg-sand/60 p-6"><p className="text-xs font-black uppercase tracking-widest text-clay">{t.tip}</p>{title ? <h2 className="mt-2 text-2xl font-black">{title}</h2> : null}{body ? <p className="mt-2 whitespace-pre-line leading-8 text-ink/70">{body}</p> : null}</section> : null;
-          return !title && !body ? null : <section key={section._id || index}>{title ? <h2 className="text-3xl font-black">{title}</h2> : null}{body ? <p className="mt-2 whitespace-pre-line text-base leading-8 text-ink/70">{body}</p> : null}</section>;
-        })}</div></div>
+                    if (section?.type === "quote" && hasText(body)) {
+                      return (
+                        <blockquote
+                          key={section._id || index}
+                          className="rounded-r-2xl border-s-4 border-orange-500 bg-orange-50/80 px-6 py-6 text-lg font-bold leading-8 text-slate-800 sm:text-xl"
+                        >
+                          {body}
+                        </blockquote>
+                      );
+                    }
 
-        <AffiliateWidgetSection
-          widgets={affiliateWidgets}
-          title={
-            locale === "ar"
-              ? "عروض الشركاء"
-              : locale === "fr"
-                ? "Offres des partenaires"
-                : "Partner offers"
-          }
-        />
+                    if (section?.type === "list") {
+                      const items = Array.isArray(section.items)
+                        ? section.items.map((value: any) => localizeField(value, locale)).filter(hasText)
+                        : [];
+                      if (!items.length && !hasText(title)) return null;
+                      return (
+                        <section key={section._id || index}>
+                          {hasText(title) ? (
+                            <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                              {title}
+                            </h2>
+                          ) : null}
+                          {items.length ? (
+                            <ul className="mt-4 space-y-3 ps-6 leading-8 text-slate-600 marker:text-orange-500">
+                              {items.map((value: string, itemIndex: number) => (
+                                <li key={itemIndex} className="ps-1">{value}</li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </section>
+                      );
+                    }
+
+                    if (section?.type === "tip") {
+                      if (!hasText(title) && !hasText(body)) return null;
+                      return (
+                        <section
+                          key={section._id || index}
+                          className="rounded-2xl border border-amber-200 bg-amber-50/80 p-6 sm:p-7"
+                        >
+                          <p className="text-xs font-black uppercase tracking-[.18em] text-orange-700">
+                            ✦ {t.tip}
+                          </p>
+                          {hasText(title) ? (
+                            <h2 className="mt-3 text-2xl font-black text-slate-900">{title}</h2>
+                          ) : null}
+                          {hasText(body) ? (
+                            <p className="mt-3 whitespace-pre-line leading-8 text-slate-700">{body}</p>
+                          ) : null}
+                        </section>
+                      );
+                    }
+
+                    if (!hasText(title) && !hasText(body)) return null;
+                    return (
+                      <section key={section._id || index}>
+                        {hasText(title) ? (
+                          <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
+                            {title}
+                          </h2>
+                        ) : null}
+                        {hasText(body) ? (
+                          <p className="mt-4 whitespace-pre-line text-base leading-8 text-slate-600 sm:text-[17px] sm:leading-9">
+                            {body}
+                          </p>
+                        ) : null}
+                      </section>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : hasText(intro) ? (
+              <section className="rounded-[1.75rem] border border-slate-200/70 bg-white p-6 shadow-[0_12px_38px_rgba(15,23,42,.045)] sm:p-9">
+                <p className="text-xs font-black uppercase tracking-[.2em] text-orange-600">{t.intro}</p>
+                <p className="mt-4 whitespace-pre-line text-base leading-8 text-slate-600 sm:text-lg sm:leading-9">
+                  {intro}
+                </p>
+              </section>
+            ) : null}
+          </div>
+
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-6">
+            {gallery.length ? (
+              <section className="overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white p-4 shadow-[0_12px_38px_rgba(15,23,42,.05)] sm:p-5">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="text-lg font-black text-slate-900">{t.gallery}</h2>
+                  <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
+                    {gallery.length}
+                  </span>
+                </div>
+                <DestinationGallery images={gallery} alt={name} />
+              </section>
+            ) : null}
+
+            {agencies.length ? (
+              <section className="scroll-mt-6 overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white shadow-[0_12px_38px_rgba(15,23,42,.05)]">
+                <div className="border-b border-slate-100 bg-gradient-to-r from-[#f0f7f3] to-white px-5 py-5">
+                  <p className="text-[11px] font-black uppercase tracking-[.18em] text-orange-600">
+                    Moroccan Trip
+                  </p>
+                  <h2 className="mt-1 text-xl font-black text-slate-900">{t.agencies}</h2>
+                </div>
+                <div className="p-4">
+                  <DestinationAgencies agencies={agencies} locale={locale} />
+                </div>
+              </section>
+            ) : null}
+          </aside>
+        </div>
+
+        <div className="mx-auto mt-12 max-w-[1280px]">
+          <AffiliateWidgetSection
+            widgets={affiliateWidgets}
+            title={t.partners}
+          />
+        </div>
       </article>
     </main>
   );
