@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     ];
     await connectToDatabase();
     const [data, total] = await Promise.all([
-      AgencyTrip.find(query).select("-owner").populate("agency", "name city logo coverImage verificationStatus phone whatsapp").sort({ startDate: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      AgencyTrip.find(query).select("-owner -tripCode").populate("agency", "name city logo coverImage verificationStatus phone whatsapp").sort({ startDate: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       AgencyTrip.countDocuments(query)
     ]);
     return NextResponse.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers });
