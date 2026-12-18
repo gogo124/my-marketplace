@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     if (feature) query.features = feature;
     await connectToDatabase();
     const [data, total] = await Promise.all([
-      Place.find(query).sort({ featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Place.find(query).select("slug name image shortDescription location category price currency discountedPrice types features affiliateUrl featured recommended").sort({ featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       Place.countDocuments(query)
     ]);
     return NextResponse.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers });
