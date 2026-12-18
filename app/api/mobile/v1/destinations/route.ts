@@ -4,7 +4,7 @@ import Destination from "@/models/Destination";
 
 export const runtime = "nodejs";
 const headers = { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
-const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (value: string) => value.replace(/[.*+?^\x24{}()|[\]\\]/g, "\\$&");
 
 export async function GET(request: Request) {
   try {
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     ];
     await connectToDatabase();
     const [data, total] = await Promise.all([
-      Destination.find(query).sort({ displayOrder: 1, featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Destination.find(query).select("name slug location category shortDescription coverImage featured displayOrder").sort({ displayOrder: 1, featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       Destination.countDocuments(query)
     ]);
     return NextResponse.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers });
