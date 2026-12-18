@@ -18,11 +18,12 @@ export async function GET(request: Request) {
     ];
     await connectToDatabase();
     const [data, total] = await Promise.all([
-      TravelPost.find(query).select("-phoneNumber -gender -interestedUserIds").populate("userId", "name avatar").sort({ date: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      TravelPost.find(query).select("-userId -phoneNumber -gender -interestedUserIds").sort({ date: 1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       TravelPost.countDocuments(query)
     ]);
     return NextResponse.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers });
-  } catch {
+  } catch (error) {
+    console.error("Mobile travel-partner list failed", error);
     return NextResponse.json({ error: "Travel partner posts are temporarily unavailable." }, { status: 503 });
   }
 }
