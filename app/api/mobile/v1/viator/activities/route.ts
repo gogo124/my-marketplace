@@ -20,7 +20,7 @@ async function getMoroccoDestinationId(apiKey: string) {
     signal: AbortSignal.timeout(12000),
     cache: "no-store"
   });
-  if (!response.ok) throw new Error("Viator destination taxonomy is unavailable.");
+  if (!response.ok) { const details = await response.text().catch(() => ""); console.error("Viator taxonomy failed", response.status, details.slice(0, 500)); throw new Error("Viator destination taxonomy is unavailable."); }
   const payload = await response.json();
   const destinations = Array.isArray(payload?.data) ? payload.data : [];
   const morocco = destinations.find((item: { destinationName?: string; destinationType?: string }) =>
