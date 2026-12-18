@@ -4,6 +4,8 @@ import { checkRateLimit, getRequestIdentity } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 const cacheHeaders = { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1800" };
 
+function getViatorApiBase() { return process.env.VERCEL_ENV === "production" ? "https://api.viator.com" : "https://api.sandbox.viator.com"; }
+
 function getViatorApiKey() {
   return process.env.VERCEL_ENV === "production" ? process.env.VIATOR_PRODUCTION_API_KEY : process.env.VIATOR_SANDBOX_API_KEY;
 }
@@ -18,7 +20,7 @@ export async function GET(request: Request, context: { params: Promise<{ product
     if (!/^[A-Za-z0-9_-]{2,80}$/.test(productCode)) return NextResponse.json({ error: "Invalid Viator product code." }, { status: 400 });
     const lang = (new URL(request.url).searchParams.get("language") || "en").toLowerCase();
     const language = lang === "fr" ? "fr-FR" : lang === "ar" ? "ar-SA" : "en-US";
-    const response = await fetch(`https://api.viator.com/partner/availability/schedules/${encodeURIComponent(productCode)}`, {
+    const response = await fetch(`${getViatorApiBase()}/partner/availability/schedules/${encodeURIComponent(productCode)}`, {
       headers: { "exp-api-key": apiKey, Accept: "application/json;version=2.0", "Accept-Language": language },
       signal: AbortSignal.timeout(12000),
       cache: "no-store"
