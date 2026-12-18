@@ -13,8 +13,11 @@ Base URL after review, merge and deployment:
 | `GET /home` | Published hero slides, featured destinations, activities, camping places and affiliate products |
 | `GET /destinations?page=1&limit=12&q=` | Published destination directory |
 | `GET /destinations/:slug` | Published destination details and existing linked content |
-| `GET /activities?page=1&limit=12&q=&category=&location=&type=` | Published affiliate activities |
-| `GET /activities/:slug` | Published activity detail, including the official partner URL |
+| `GET /activities?page=1&limit=12&q=&category=&location=&type=` | Existing website-managed affiliate activities |
+| `GET /activities/:slug` | Existing website-managed activity detail |
+| `GET /viator/activities?page=1&limit=12&q=&currency=EUR&language=en` | Live Viator product search for Morocco |
+| `GET /viator/activities/:productCode` | Live Viator product details |
+| `GET /viator/activities/:productCode/availability` | Viator availability schedules |
 | `GET /camping?page=1&limit=12&q=&location=&category=&type=&feature=` | Published camping directory |
 | `GET /products?page=1&limit=12&q=&category=&brand=&location=&tag=` | Published affiliate product catalog |
 | `GET /products/:slug` | Published affiliate product detail |
@@ -24,6 +27,14 @@ Base URL after review, merge and deployment:
 | `GET /travel-partners?page=1&limit=12&q=` | Upcoming travel-partner posts; phone number, gender and interested-user IDs are intentionally excluded |
 
 List routes return `{ data, pagination: { page, limit, total, pages } }`. The home route returns `{ data: { heroSlides, destinations, activities, camping, products }, localeSupport }`. Public endpoints use short shared-cache headers; user-specific endpoints use `Cache-Control: no-store`.
+
+## Viator affiliate integration
+
+The mobile API calls the Viator Partner API server-side. It resolves Morocco's destination ID from Viator's taxonomy, caches that mapping in process memory for 24 hours, and searches the Morocco destination using `POST /partner/products/search`. The website uses `VIATOR_SANDBOX_API_KEY` in Preview/Development and `VIATOR_PRODUCTION_API_KEY` in Production; neither key is returned to the client.
+
+Search currency is limited to the currencies accepted by the Viator product-search API (EUR, USD, GBP, AUD, CAD and CHF); EUR is the default. Do not label these prices as MAD. Product details return Viator's own `productUrl`, including the affiliate tracking parameters; the app must open that exact URL without rebuilding it.
+
+The availability route returns schedule data. It is not a guarantee of live inventory at checkout. For an affiliate partner, the customer completes the transaction on Viator; booking/checkout endpoints are not available to ordinary affiliate access. Do not simulate an in-app Viator checkout.
 
 ## Mobile authentication
 
@@ -39,11 +50,9 @@ Access tokens are HS256 JWTs with a 15-minute lifetime. Refresh tokens are rando
 
 Login and registration are rate-limited using the website's existing rate-limit helper. Google native OAuth/deep-link return handling is not yet included.
 
-## Booking and affiliate attribution
+## Other affiliate attribution
 
-Activity details return the stored `affiliateUrl`. The mobile client must preserve Viator attribution by opening that exact stored URL; do not construct or rewrite it. Before opening, send `POST /api/activities/:id/analytics` with `{ "event": "book_click" }` to retain the existing activity click counter. This is the official partner redirect/checkout flow, not an in-app Viator payment checkout.
-
-Affiliate product details and camping entries similarly expose their official partner URLs. Existing analytics routes remain available for their current models.
+Website-managed activity details return the stored `affiliateUrl`. The mobile client must preserve that exact URL. Existing activity click analytics remain available. Affiliate product details and camping entries similarly expose their official partner URLs.
 
 ## Not implemented by this branch
 
