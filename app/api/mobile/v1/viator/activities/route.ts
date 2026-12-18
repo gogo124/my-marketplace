@@ -13,7 +13,7 @@ function getViatorApiKey() {
 async function getMoroccoDestinationId(apiKey: string, language: string) {
   if (moroccoDestinationCache && moroccoDestinationCache.expiresAt > Date.now()) return moroccoDestinationCache.id;
   const response = await fetch("https://api.viator.com/partner/v1/taxonomy/destinations", {
-    headers: { "exp-api-key": apiKey, "Accept-Language": language, Accept: "application/json" },
+    headers: { "exp-api-key": apiKey, "Accept-Language": "en-US", Accept: "application/json" },
     signal: AbortSignal.timeout(12000),
     cache: "no-store"
   });
