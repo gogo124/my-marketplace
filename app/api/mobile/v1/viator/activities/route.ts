@@ -22,12 +22,15 @@ async function getMoroccoDestinationId(apiKey: string) {
   });
   if (!response.ok) { const details = await response.text().catch(() => ""); console.error("Viator taxonomy failed", response.status, details.slice(0, 500)); throw new Error("Viator destination taxonomy is unavailable."); }
   const payload = await response.json();
-  const destinations = Array.isArray(payload?.data) ? payload.data : [];
-  const morocco = destinations.find((item: { destinationName?: string; destinationType?: string; name?: string; type?: string }) =>
-    (item.destinationType || item.type) === "COUNTRY" && String(item.destinationName || item.name || "").trim().toLowerCase() === "morocco"
-  );
-  if (!morocco?.destinationId || !Number.isInteger(Number(morocco.destinationId))) throw new Error("Morocco was not found in Viator's destination taxonomy.");
-  moroccoDestinationCache = { id: Number(morocco.destinationId), expiresAt: Date.now() + 24 * 60 * 60 * 1000 };
+  const destinations = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload?.destinations) ? payload.destinations : Array.isArray(payload) ? payload : [];
+  const morocco = destinations.find((item: { destinationName?: string; destinationType?: string; name?: string; type?: string; destinationId?: number | string; id?: number | string }) => {
+    const name = String(item.destinationName || item.name || "").trim().toLowerCase();
+    const type = String(item.destinationType || item.type || "").trim().toUpperCase();
+    return ["morocco", "maroc"].includes(name) && (!type || type.includes("COUNTRY"));
+  });
+  const destinationId = Number(morocco?.destinationId ?? morocco?.id);
+  if (!Number.isInteger(destinationId) || destinationId <= 0) throw new Error(`Morocco destination ID not found in Viator taxonomy (received ${destinations.length} records).`);
+  moroccoDestinationCache = { id: destinationId, expiresAt: Date.now() + 24 * 60 * 60 * 1000 };
   return moroccoDestinationCache.id;
 }
 
@@ -90,6 +93,7 @@ export async function GET(request: Request) {
     }, { headers: cacheHeaders });
   } catch (error) {
     console.error("Mobile Viator search error", error);
-    return NextResponse.json({ error: "Could not load Viator activities right now." }, { status: 502 });
+    const diagnostic = error instanceof Error ? error.message : "Unknown Viator error";
+    return NextResponse.json({ error: process.env.VERCEL_ENV === "production" ? "Could not load Viator activities right now." : `Viator preview error: ${diagnostic}` }, { status: 502 });
   }
 }
