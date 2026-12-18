@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     if (type) query.types = type;
     await connectToDatabase();
     const [data, total] = await Promise.all([
-      Activity.find(query).sort({ featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Activity.find(query).select("slug image title shortDescription category location price currency discountedPrice types featured").sort({ featured: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       Activity.countDocuments(query)
     ]);
     return NextResponse.json({ data, pagination: { page, limit, total, pages: Math.ceil(total / limit) } }, { headers });
