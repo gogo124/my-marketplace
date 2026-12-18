@@ -12,9 +12,10 @@ function getViatorApiKey() {
   return production ? process.env.VIATOR_PRODUCTION_API_KEY : process.env.VIATOR_SANDBOX_API_KEY;
 }
 
-async function getMoroccoDestinationId(apiKey: string, language: string) {
+async function getMoroccoDestinationId(apiKey: string) {
+  const apiBase = getViatorApiBase();
   if (moroccoDestinationCache && moroccoDestinationCache.expiresAt > Date.now()) return moroccoDestinationCache.id;
-  const response = await fetch("${getViatorApiBase()}/partner/v1/taxonomy/destinations", {
+  const response = await fetch(`${apiBase}/partner/v1/taxonomy/destinations`, {
     headers: { "exp-api-key": apiKey, "Accept-Language": "en-US", Accept: "application/json;version=2.0" },
     signal: AbortSignal.timeout(12000),
     cache: "no-store"
@@ -45,10 +46,11 @@ export async function GET(request: Request) {
     const currency = allowedCurrencies.has(currencyParam) ? currencyParam : "EUR";
     const languageParam = (url.searchParams.get("language") || "en").toLowerCase();
     const language = languageParam === "fr" ? "fr-FR" : languageParam === "ar" ? "ar-SA" : "en-US";
-    const destinationId = await getMoroccoDestinationId(apiKey, language);
+    const destinationId = await getMoroccoDestinationId(apiKey);
+    const apiBase = getViatorApiBase();
     const count = q ? 50 : limit;
     const start = q ? 1 : (page - 1) * limit + 1;
-    const response = await fetch("${getViatorApiBase()}/partner/products/search", {
+    const response = await fetch(`${apiBase}/partner/products/search`, {
       method: "POST",
       headers: {
         "exp-api-key": apiKey,
