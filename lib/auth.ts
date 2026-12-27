@@ -288,8 +288,10 @@ export const authOptions: NextAuthOptions = {
       try {
         if (session.user && token.sub) {
           session.user.id = token.sub;
+          const sessionEmail =
+            typeof session.user.email === "string" ? session.user.email : typeof token.email === "string" ? token.email : null;
           session.user.role =
-            token.role === "admin"
+            isConfiguredAdminEmail(sessionEmail) || token.role === "admin"
               ? "admin"
               : token.role === "agency"
                 ? "agency"
