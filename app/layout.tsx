@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import { cookies, headers } from "next/headers";
-import { Alexandria } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { Header } from "@/components/header";
@@ -11,12 +10,6 @@ import { LocaleDocumentSync } from "@/components/locale-document-sync";
 import { getDirection, resolveLocale, SITE_LOCALE_COOKIE } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
-
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-alexandria"
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -39,7 +32,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang={locale} dir={getDirection(locale)}>
-      <body className={`${alexandria.variable} bg-app text-slate-900`}>
+      <body className="bg-app text-slate-900">
         <Analytics />
         <a href="#main-content" className="skip-link">{locale === "ar" ? "تجاوز إلى المحتوى" : "Aller au contenu"}</a>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
