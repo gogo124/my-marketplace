@@ -8,6 +8,15 @@ import { logServerError } from "@/lib/server-log";
 import User from "@/models/User";
 
 const TOKEN_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+function isConfiguredAdminEmail(email?: string | null) {
+  const adminEmails = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+
+  return Boolean(email && adminEmails.includes(email.trim().toLowerCase()));
+}
 const AUTH_URL = process.env.AUTH_URL?.trim() || process.env.NEXTAUTH_URL?.trim();
 const AUTH_SECRET = process.env.AUTH_SECRET?.trim() || process.env.NEXTAUTH_SECRET?.trim();
 const REQUIRED_AUTH_ENV_VARS = ["AUTH_URL/NEXTAUTH_URL", "AUTH_SECRET/NEXTAUTH_SECRET", "MONGODB_URI"] as const;
@@ -125,7 +134,7 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             email: user.email,
             image: user.avatar,
-            role: user.role,
+            role: isConfiguredAdminEmail(user.email) ? "admin" : user.role,
             accountStatus: user.accountStatus,
             canCreateAgency: Boolean(user.canCreateAgency),
             canCreateRenter: Boolean(user.canCreateRenter),
@@ -193,7 +202,7 @@ export const authOptions: NextAuthOptions = {
         user.name = dbUser.name;
         user.email = dbUser.email;
         user.image = dbUser.avatar;
-        user.role = dbUser.role;
+        user.role = isConfiguredAdminEmail(dbUser.email) ? "admin" : dbUser.role;
         user.accountStatus = dbUser.accountStatus;
         user.canCreateAgency = Boolean(dbUser.canCreateAgency);
         user.canCreateRenter = Boolean(dbUser.canCreateRenter);
@@ -223,7 +232,7 @@ export const authOptions: NextAuthOptions = {
           token.name = user.name;
           token.email = user.email;
           token.picture = user.image;
-          token.role = user.role ?? "user";
+          token.role = isConfiguredAdminEmail(user.email) ? "admin" : user.role ?? "user";
           token.accountStatus = user.accountStatus ?? "active";
           token.canCreateAgency = Boolean(user.canCreateAgency);
           token.canCreateRenter = Boolean(user.canCreateRenter);
@@ -246,7 +255,7 @@ export const authOptions: NextAuthOptions = {
             .lean();
 
           if (dbUser) {
-            token.role = dbUser.role ?? "user";
+            token.role = isConfiguredAdminEmail(dbUser.email) ? "admin" : dbUser.role ?? "user";
             token.name = dbUser.name ?? token.name;
             token.email = dbUser.email ?? token.email;
             token.picture = dbUser.avatar ?? token.picture;
@@ -261,6 +270,10 @@ export const authOptions: NextAuthOptions = {
           }
 
           token.dbSyncedAt = Date.now();
+        }
+
+        if (isConfiguredAdminEmail(typeof token.email === "string" ? token.email : null)) {
+          token.role = "admin";
         }
 
         return token;
