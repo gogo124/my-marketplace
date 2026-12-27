@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 :root {
+  --font-alexandria: Tahoma, Arial, sans-serif;
   color-scheme: light;
   --surface: rgba(255, 255, 255, 0.86);
   --surface-strong: rgba(255, 255, 255, 0.96);
