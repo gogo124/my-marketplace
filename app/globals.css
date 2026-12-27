@@ -26,7 +26,7 @@ body {
 }
 
 body {
-  font-family: var(--font-alexandria), sans-serif;
+  font-family: "Alexandria", "Noto Sans Arabic", "Segoe UI", sans-serif;
   min-height: 100vh;
   background:
     radial-gradient(circle at 12% 0%, rgba(249, 115, 22, 0.14), transparent 22%),
