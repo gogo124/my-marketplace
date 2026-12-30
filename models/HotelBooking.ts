@@ -4,6 +4,8 @@ const HotelBookingSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
   clientReference: { type: String, required: true, unique: true, index: true },
   prebookId: { type: String, required: true },
+  transactionId: { type: String, required: true },
+  paymentSecretKey: { type: String, required: true },
   offerId: { type: String, required: true },
   bookingId: { type: String, default: null, index: true },
   hotelId: { type: String, required: true },
