@@ -17,7 +17,7 @@ export class NuiteeError extends Error {
 function getApiKey() {
   const key = process.env.NUITEE_API_KEY?.trim();
   if (!key) throw new NuiteeError("Hotel booking is temporarily unavailable.", 503, "NUITEE_NOT_CONFIGURED");
-  if (process.env.VERCEL_ENV === "production" && key.startsWith("sandbox_")) {
+  if (process.env.VERCEL_ENV === "production" && (key.startsWith("sandbox_") || key.startsWith("sand_"))) {
     throw new NuiteeError("Sandbox hotel credentials cannot be used in production.", 503, "SANDBOX_BLOCKED");
   }
   if (process.env.VERCEL_ENV !== "production" && key.startsWith("prod_")) {
@@ -27,7 +27,7 @@ function getApiKey() {
 }
 
 export function isNuiteeSandbox() {
-  return getApiKey().startsWith("sandbox_");
+  return getApiKey().startsWith("sandbox_") || getApiKey().startsWith("sand_");
 }
 
 export async function nuiteeRequest<T = Record<string, unknown>>(
