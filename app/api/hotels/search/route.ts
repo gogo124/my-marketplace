@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     }
     const occupancies = Array.from({ length: rooms }, (_, index) => ({
       adults: Math.max(1, Math.floor(adults / rooms) + (index < adults % rooms ? 1 : 0)),
-      ...(children.length ? { children: children.map(age => ({ age })) } : {})
+      ...(children.length ? { children: children.map((age: number) => ({ age })) } : {})
     }));
     const result = await nuiteeRequest<{ data?: unknown[] }>("/hotels/rates", {
       method: "POST",
