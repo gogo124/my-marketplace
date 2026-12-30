@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     const rooms = Number(body.rooms || 1);
     const adults = Number(body.adults || 2);
     const children = Array.isArray(body.children) ? body.children.map(Number) : [];
-    if (!placeId || placeId.length > 250 || !validStay(checkin, checkout) || !Number.isInteger(rooms) || rooms < 1 || rooms > 8 || !Number.isInteger(adults) || adults < 1 || adults > 16 || children.length > 8 || children.some(age => !Number.isInteger(age) || age < 0 || age > 17)) {
+    if (!placeId || placeId.length > 250 || !validStay(checkin, checkout) || !Number.isInteger(rooms) || rooms < 1 || rooms > 8 || !Number.isInteger(adults) || adults < 1 || adults > 16 || children.length > 8 || children.some((age: number) => !Number.isInteger(age) || age < 0 || age > 17)) {
       return NextResponse.json({ error: "Please check the destination, dates and guest details." }, { status: 400 });
     }
     const occupancies = Array.from({ length: rooms }, (_, index) => ({
