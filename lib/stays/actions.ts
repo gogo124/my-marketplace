@@ -30,10 +30,15 @@ async function lock(d: Database, session: ClientSession, stayId: string) {
   check(stay, "missing", 404);
   return stay;
 }
-async function queue(d: Database, session: ClientSession, booking: Booking) {
+async function queue(d: Database, session: ClientSession, actor: Actor, booking: Booking) {
+  const recipients = { guest: booking.user, owner: booking.owner };
   const entries: Message[] = (["guest", "owner"] as const).map((audience) => ({
     _id: randomUUID(),
     booking: booking._id,
+    property: booking.name,
+    recipient: recipients[audience],
+    created: booking.updated,
+    seen: recipients[audience] === actor.id,
     status: booking.status,
     audience,
     state: "queued",
@@ -66,6 +71,15 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
     action = str(p.action);
   const d = await db();
   await ensureIndexes(d);
+  if (action === "seen") {
+    check(Array.isArray(p.ids) && p.ids.length > 0 && p.ids.length <= 20);
+    const ids = p.ids.map(id);
+    await d.mail.updateMany(
+      { recipient: actor.id, _id: { $in: ids }, seen: false },
+      { $set: { seen: true } },
+    );
+    return result(ids[0]);
+  }
   return d.client.withSession((session) =>
     session.withTransaction(
       async () => {
@@ -240,7 +254,7 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
           };
           await d.bookings.insertOne(booking, { session });
           await audit(booking._id);
-          return queue(d, session, booking);
+          return queue(d, session, actor, booking);
         }
         const ref = id(p.id);
         const b = await d.bookings.findOne({ _id: ref }, { session });
@@ -281,7 +295,7 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
               : { status: next },
             next,
           );
-          return queue(d, session, { ...b, status: next });
+          return queue(d, session, actor, { ...b, status: next });
         }
         if (action === "review") {
           check(guest && b.status === "completed" && b.end <= today() && !b.review, "denied", 403);

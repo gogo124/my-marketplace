@@ -12,6 +12,7 @@ import {
   type Message,
   type PublicStay,
   type Stay,
+  type StayNotice,
   type Workspace,
 } from "./domain";
 
@@ -46,6 +47,7 @@ export async function ensureIndexes(d: Database) {
     d.bookings.createIndex({ created: -1 }),
     d.events.createIndex({ at: -1 }),
     d.mail.createIndex({ state: 1, at: 1 }),
+    d.mail.createIndex({ recipient: 1, seen: 1, created: -1 }),
   ]).catch((err) => {
     ready = undefined;
     throw err;
@@ -163,12 +165,28 @@ export async function searchStays(
     };
   });
 }
+export async function inbox(actor: Actor) {
+  const { mail } = await db();
+  const [items, unread] = await Promise.all([
+    mail
+      .find<StayNotice>(
+        { recipient: actor.id },
+        { projection: { _id: 1, booking: 1, property: 1, created: 1, seen: 1, status: 1, audience: 1 } },
+      )
+      .sort({ seen: 1, created: -1 })
+      .limit(20)
+      .toArray(),
+    mail.countDocuments({ recipient: actor.id, seen: false }),
+  ]);
+  return { items, unread };
+}
 export async function workspace(
   actor: Actor,
   scope: "guest" | "host" | "admin",
   page = 1,
   filter = "",
   stayId = "",
+  reference = "",
 ): Promise<Workspace> {
   const admin = scope === "admin",
     host = scope === "host";
@@ -181,6 +199,7 @@ export async function workspace(
     ...(status ? { status } : {}),
     ...(admin && filter === "issues" ? { "complaint.resolved": false } : {}),
     ...(stayId ? { stayId } : {}),
+    ...(reference ? { _id: reference } : {}),
   };
   const [stays, bookings, events, mail, total] = await Promise.all([
     admin || host

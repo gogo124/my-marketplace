@@ -24,6 +24,8 @@ export function useMutation(lang: SiteLocale) {
         setError(message(lang, output.error));
         return;
       }
+      if ("action" in data && (data.action === "book" || data.action === "status"))
+        window.dispatchEvent(new Event("stays:updated"));
       return output as { ok: true; id: string };
     } catch {
       setError(message(lang, "server"));

@@ -7,6 +7,7 @@ import { Menu, X, UserRound, Globe, CalendarDays } from "lucide-react";
 import { resolveLocale, withLocale } from "@/lib/i18n";
 import { terms, translate } from "@/lib/stays/copy";
 import { buildLoginPath } from "@/lib/auth-flow";
+import { Notifications } from "./notifications";
 import { signOut } from "next-auth/react";
 export function StayNav({
   signed,
@@ -78,6 +79,7 @@ export function StayNav({
               <option value="en">EN</option>
             </select>
           </label>
+          {signed ? <Notifications lang={lang} onOpen={() => set(false)} /> : null}
           <Link
             className="st-user"
             href={signed ? withLocale("/dashboard", lang) : buildLoginPath(path, params.toString(), lang)}

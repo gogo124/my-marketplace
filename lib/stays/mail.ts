@@ -36,7 +36,8 @@ export async function deliver(id: string) {
     const { apiKey, appUrl, senderEmail, senderName } = getBrevoConfig();
     const l = booking.lang === "ar" ? 0 : booking.lang === "fr" ? 1 : 2;
     const status = labels[booking.status][l];
-    const url = appUrl + (guest ? "/dashboard/stays" : "/host/stays") + "?lang=" + booking.lang;
+    const url =
+      appUrl + (guest ? "/dashboard/stays" : "/host/stays") + "?lang=" + booking.lang + "&ref=" + booking._id;
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": apiKey, "Content-Type": "application/json" },

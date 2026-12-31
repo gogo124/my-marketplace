@@ -100,11 +100,19 @@ export type Search = { q: string; start: string; end: string; guests: number; un
 export type Message = {
   _id: string;
   booking: string;
+  property: string;
+  recipient: string;
+  created: string;
+  seen: boolean;
   status: Status;
   audience: "owner" | "guest";
   state: "queued" | "sending" | "sent" | "failed";
   at: string;
 };
+export type StayNotice = Pick<
+  Message,
+  "_id" | "booking" | "property" | "created" | "status" | "audience" | "seen"
+>;
 export type Audit = { _id: string; action: string; actor: string; subject: string; at: string };
 export type Workspace = {
   stays: Stay[];

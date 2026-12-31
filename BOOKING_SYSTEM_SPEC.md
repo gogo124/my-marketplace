@@ -13,6 +13,7 @@ The interface accepts `?lang=ar`, `?lang=fr` and `?lang=en`. Property descriptio
 | `/dashboard/stays` | See this account’s bookings. View directions and contact details upon confirmation. Cancel within the permitted deadline, report an issue or review a completed stay. |
 | `/host/stays` | A signed-in host can submit their own properties, manage rooms, set prices and stock by date, view availability, accept or decline requests, record outcomes and reply to reviews. |
 | `/admin/stays` | Administrators can approve, return or suspend listings, set commission, oversee bookings, handle complaints, moderate reviews, record settlement and inspect recent events and pending mail. |
+| `/api/stays/notices` | Private, uncached booking notifications scoped to the current account. The bell shows up to 20 notices, unread first, and links to the exact reservation. |
 | `/api/stays` | Authenticated JSON POST. The server rechecks account status, permissions, inputs, state transitions, prices and inventory. |
 | `/hotels/*` | Redirect to the new search. Previous records stay in their original collections. The old provider APIs are removed. |
 | `/dashboard/hotels`, `/admin/hotels` | Read-only archive. Show up to 200 recent records per source in scope. Changes to earlier reservations require support. |
@@ -24,6 +25,7 @@ The interface accepts `?lang=ar`, `?lang=fr` and `?lang=en`. Property descriptio
 - The nightly rate is per room, rounded to a whole dirham after any discount. The site multiplies by the number of rooms, sums the nights and adds the fixed stay fee once. Undated prices are indicative. Set seasonal stock to zero to close nights. Date rules cannot overlap.
 - Pending requests do not hold inventory. Only confirmation reserves rooms. A MongoDB transaction serializes changes per property, rechecks every night, and preserves the price and commission quoted at the time of the request. Pending requests past arrival cannot be confirmed. Hosts should decline stale requests.
 - Guests may withdraw pending requests or cancel a confirmed stay through the agreed cutoff. Hosts and admins can cancel before checkout, record no-shows after the arrival date, and complete stays from the checkout date. Cancellation releases inventory. External bookings must be reflected manually in stock.
+- In-app updates work independently of email. The bell refreshes once a minute while the stay pages are visible, on return to the page and after a booking action. Each recipient has a separate read state.
 - One review per completed stay. Public results show visible review aggregates and daily occupied units. Guest and partner contacts are excluded from public listings.
 - Commission starts at 0% for each property until an administrator sets an agreed rate. Only completed stays contribute to the balance. A settlement flag records offline collection. It transfers no funds.
 

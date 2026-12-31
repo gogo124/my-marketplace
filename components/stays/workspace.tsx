@@ -300,6 +300,7 @@ type Props = {
   lang: SiteLocale;
   path: string;
   reservationTab: boolean;
+  reference: string;
   data: Workspace;
   stats: { _id: string; count: number; gross: number; balance: number }[];
   allocations: Allocation[];
@@ -311,6 +312,7 @@ export function WorkspaceView({
   lang,
   path,
   reservationTab,
+  reference,
   data,
   stats,
   allocations,
@@ -326,7 +328,7 @@ export function WorkspaceView({
     { post, busy, error } = useMutation(lang);
   const [editing, edit] = useState<Stay | null | undefined>(undefined);
   const [panel, show] = useState(
-    guest || filter || stayId || data.page > 1 || reservationTab ? "reservations" : "listings",
+    guest || reference || filter || stayId || data.page > 1 || reservationTab ? "reservations" : "listings",
   );
   const statusLink = (page = 1, f = filter, id = stayId) =>
     path +
@@ -353,11 +355,12 @@ export function WorkspaceView({
           current={editing}
           lang={lang}
           finish={(saved) => {
-            edit(undefined);
             if (saved) {
-              show("listings");
-              router.refresh();
+              // Return to the canonical list with a fresh server read, even from a filtered tab.
+              window.location.replace(withLocale(path, lang));
+              return;
             }
+            edit(undefined);
             window.scrollTo(0, 0);
           }}
         />
@@ -468,6 +471,14 @@ export function WorkspaceView({
           ) : null}
           {panel === "reservations" ? (
             <div className="st-stack">
+              {reference ? (
+                <div className="st-row st-between">
+                  <bdi>{reference}</bdi>
+                  <Link className="st-link" href={statusLink(1, "", "")}>
+                    {t("كل الحجوزات", "Toutes les réservations", "All reservations")}
+                  </Link>
+                </div>
+              ) : null}
               <div className="st-fields">
                 <label>
                   {t("الحالة", "Statut", "Status")}

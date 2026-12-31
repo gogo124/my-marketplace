@@ -1149,3 +1149,61 @@ body:has(.st-nav) footer {
     height: 80px;
   }
 }
+.st-nav .st-bell {
+  height: 40px;
+  width: 32px;
+  justify-content: center;
+  position: relative;
+}
+.st-bell span {
+  position: absolute;
+  top: 0;
+  inset-inline-end: -4px;
+  min-width: 17px;
+  border-radius: 20px;
+  background: #b44820;
+  color: white;
+  text-align: center;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 1px 3px;
+}
+.st-nav .st-notice {
+  display: block;
+  white-space: normal;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 14px;
+}
+.st-nav .st-notice.unread {
+  background: #eff7f0;
+  border-inline-start: 4px solid var(--pine);
+}
+.st-nav .st-notice:hover {
+  border-color: var(--pine);
+}
+.st-notice small {
+  display: block;
+}
+.st-notice span {
+  color: var(--pine);
+}
+.st-notices .st-dialog button {
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  .st-nav-actions:has(.st-bell) {
+    gap: 8px;
+  }
+  .st-nav-actions:has(.st-bell) .st-user {
+    font-size: 0;
+    gap: 0;
+    width: 38px;
+    height: 38px;
+    justify-content: center;
+  }
+  .st-nav-actions:has(.st-bell) .st-user svg {
+    display: block;
+    flex-shrink: 0;
+  }
+}

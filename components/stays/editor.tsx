@@ -151,6 +151,7 @@ export function Editor({
   lang: SiteLocale;
   finish: (saved: boolean) => void;
 }) {
+  const [saved, setSaved] = useState(false);
   const [s, set] = useState<Draft>(() => current ?? blank()),
     [uploading, lock] = useState(false),
     { post, busy, error, setError } = useMutation(lang);
@@ -178,7 +179,10 @@ export function Editor({
       return;
     }
     const done = await post({ action: "save", id: current?._id, revision: current?.revision, stay: s });
-    if (done) finish(true);
+    if (done) {
+      setSaved(true);
+      finish(true);
+    }
   }
   const position = t(
     "انسخ الإحداثيات من دبوس المؤسسة على الخريطة.",
@@ -195,11 +199,16 @@ export function Editor({
     >
       <div className="st-row st-between">
         <h2>{current ? current.name : c.list}</h2>
-        <button type="button" className="st-line" disabled={uploading || busy} onClick={() => finish(false)}>
+        <button
+          type="button"
+          className="st-line"
+          disabled={uploading || busy || saved}
+          onClick={() => finish(false)}
+        >
           {c.back}
         </button>
       </div>
-      <fieldset className="st-stack" disabled={busy || uploading}>
+      <fieldset className="st-stack" disabled={busy || uploading || saved}>
         <section className="st-box st-stack">
           <h3>{t("بيانات المؤسسة", "L’hébergement", "Property details")}</h3>
           <div className="st-fields">

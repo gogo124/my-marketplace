@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { canChange, datesOk, quote, shift, today, type Room } from "../lib/stays/domain";
 import { execute } from "../lib/stays/actions";
-import { db, searchStays, workspace, totals, activeUser } from "../lib/stays/store";
+import { db, searchStays, workspace, totals, activeUser, inbox } from "../lib/stays/store";
 import { rules } from "../lib/stays/validation";
 import User from "../models/User";
 
@@ -111,6 +111,20 @@ test("Transactional booking lifecycle, isolation, host moderation and reviews", 
   assert.equal((await execute(a, order)).id, first.id);
   await assert.rejects(execute(a, { ...order, key: "another-key" }), /duplicate/);
   assert.equal((await workspace(a, "guest")).bookings[0].arrivalInfo, undefined);
+  const hostNotices = await inbox(host);
+  assert.equal(hostNotices.unread, 2);
+  assert.equal((await inbox(a)).unread, 0);
+  assert.equal((await inbox(a)).items.length, 1);
+  assert.equal((await inbox(admin)).items.length, 0);
+  assert.ok(!("recipient" in hostNotices.items[0]));
+  assert.ok(!("phone" in hostNotices.items[0]));
+  assert.equal((await workspace(a, "guest", 1, "", "", second.id)).total, 0);
+  assert.equal((await workspace(host, "host", 1, "", "", second.id)).total, 1);
+  const seen = { action: "seen", ids: hostNotices.items.map((n) => n._id) };
+  await execute(a, seen);
+  assert.equal((await inbox(host)).unread, 2);
+  await execute(host, seen);
+  assert.equal((await inbox(host)).unread, 0);
   const confirm = (id: string) => ({ action: "status", id, status: "confirmed" });
   await assert.rejects(execute(b, confirm(first.id)), /denied/);
   const outcomes = await Promise.allSettled([
@@ -122,6 +136,9 @@ test("Transactional booking lifecycle, isolation, host moderation and reviews", 
   const winner = outcomes[0].status === "fulfilled" ? first : second,
     other = winner === first ? second : first,
     guest = winner === first ? a : b;
+  assert.equal((await inbox(guest)).unread, 1);
+  assert.equal((await inbox(guest)).items[0].status, "confirmed");
+  assert.equal((await inbox(guest)).items[0].booking, winner.id);
   const busy = (await searchStays(id))[0].busy;
   assert.equal(busy.length, 2);
   assert.equal(quote(room, sample, order, busy), null);

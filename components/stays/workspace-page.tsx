@@ -7,7 +7,14 @@ import { today } from "@/lib/stays/domain";
 import { WorkspaceView } from "./workspace";
 
 export type WorkspaceProps = {
-  searchParams: Promise<{ lang?: string; page?: string; tab?: string; filter?: string; stay?: string }>;
+  searchParams: Promise<{
+    lang?: string;
+    page?: string;
+    tab?: string;
+    filter?: string;
+    stay?: string;
+    ref?: string;
+  }>;
 };
 export async function WorkspacePage({
   scope,
@@ -22,8 +29,9 @@ export async function WorkspacePage({
   const page = Math.max(1, Math.min(10000, Math.floor(Number(params.page) || 1)));
   const filter = String(params.filter ?? "").slice(0, 20),
     stay = String(params.stay ?? "").slice(0, 64);
+  const reference = typeof params.ref === "string" && /^MT-[A-F0-9]{16}$/.test(params.ref) ? params.ref : "";
   const [data, stats, allocations] = await Promise.all([
-    workspace(actor, scope, page, filter, stay),
+    workspace(actor, scope, page, filter, stay, reference),
     scope !== "guest" ? totals(actor, scope === "admin") : [],
     scope === "host"
       ? db().then((d) =>
@@ -39,7 +47,8 @@ export async function WorkspacePage({
   const tab = params.tab === "reservations";
   return (
     <WorkspaceView
-      key={lang + page + filter + stay + tab}
+      key={lang + page + filter + stay + tab + reference}
+      reference={reference}
       lang={lang}
       scope={scope}
       path={path}
