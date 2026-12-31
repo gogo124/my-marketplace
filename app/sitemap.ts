@@ -8,7 +8,10 @@ import { FEATURES } from "@/lib/features";
 import { getPublishedResellingProducts } from "@/lib/reselling-marketplace";
 import { absoluteUrl } from "@/lib/seo";
 
+import { db as staysDb } from "@/lib/stays/store";
+export const dynamic = "force-dynamic";
 const STATIC_ROUTES = [
+  {path:"/stays",changeFrequency:"daily",priority:0.95},
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/marketplace", changeFrequency: "daily", priority: 0.95 },
   { path: "/destinations", changeFrequency: "daily", priority: 0.95 },
@@ -32,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const includeStaticRoute = (path: string) => {
-    if (path === "/") return true;
+    if (path === "/" || path === "/stays") return true;
     if (path === "/destinations") return destinations.length > 0;
     if (path === "/travel-partners") return FEATURES.travelPartners;
     if (path === "/marketplace") return FEATURES.marketplace && products.length > 0;
@@ -88,5 +91,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: product.featured ? 0.9 : 0.75
   }));
 
-  return [...staticEntries, ...destinationEntries, ...agencyEntries, ...placeEntries, ...activityEntries, ...productEntries];
+  const stayEntries=await staysDb().then(({stays})=>stays.find({publication:"published"},{projection:{_id:1,modified:1}}).toArray()).catch(()=>[]);
+  return [...stayEntries.map(s=>({url:absoluteUrl("/stays/"+s._id),lastModified:new Date(s.modified),priority:0.85})),...staticEntries, ...destinationEntries, ...agencyEntries, ...placeEntries, ...activityEntries, ...productEntries];
 }

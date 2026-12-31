@@ -1,5 +1,6 @@
 "use client";
 
+import { StayNav } from "@/components/stays/nav";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -62,7 +63,7 @@ export function SiteHeader({ session }: SiteHeaderProps) {
     { href: withLocale("/camping", locale), label: marketing.publicNav.camping, fallback: marketing.publicNav.camping },
     { href: withLocale("/marketplace", locale), label: marketing.publicNav.marketplace, fallback: marketing.publicNav.marketplace },
     { href: withLocale("/activities", locale), label: marketing.publicNav.activities, fallback: marketing.publicNav.activities },
-    { href: withLocale("/hotels", locale), label: locale === "ar" ? "الفنادق" : locale === "fr" ? "Hôtels" : "Hotels", fallback: locale === "ar" ? "الفنادق" : locale === "fr" ? "Hôtels" : "Hotels" },
+    { href: withLocale("/stays", locale), label: locale === "ar" ? "الإقامات" : locale === "fr" ? "Hébergements" : "Stays", fallback: locale === "ar" ? "الإقامات" : locale === "fr" ? "Hébergements" : "Stays" },
     { href: withLocale("/destinations", locale), label: locale === "ar" ? "الوجهات" : "Destinations", fallback: locale === "ar" ? "الوجهات" : "Destinations" },
     { href: withLocale("/about", locale), label: marketing.publicNav.about, fallback: marketing.publicNav.about },
     { href: withLocale("/contact", locale), label: marketing.publicNav.contact, fallback: marketing.publicNav.contact }
@@ -72,6 +73,10 @@ export function SiteHeader({ session }: SiteHeaderProps) {
   const utilityNavigation = navigation.utilities.map((item) => ({ href: withLocale(item.href, locale), label: getNavigationLabel(item.label, locale) }));
 
   useEffect(() => { setIsOpen(false); }, [pathname, searchParams]);
+
+  if (pathname === "/stays" || pathname.startsWith("/stays/") || pathname === "/host/stays" || pathname === "/dashboard/stays") {
+    return <StayNav signed={Boolean(session?.user)} admin={isAdmin} links={primaryNavigation}/>;
+  }
 
   return (
     <header className="sticky top-0 z-40">

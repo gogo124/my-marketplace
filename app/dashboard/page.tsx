@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 export default async function UserDashboardPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const { lang } = await searchParams; const locale = resolveLocale(lang); const session = await getAuthSession(); if (!session?.user?.id) redirect(withLocale("/login", locale)); const isArabic = locale === "ar";
   const links = [
+    {href:"/dashboard/stays",title:isArabic?"حجوزاتي":locale==="fr"?"Mes séjours":"My stays",body:isArabic?"تتبع الحجوزات أو إلغاؤها وتقييم الإقامات.":locale==="fr"?"Suivre, annuler ou évaluer vos séjours.":"Track, cancel or review stays."},
+    {href:"/host/stays",title:isArabic?"فضاء الشركاء":locale==="fr"?"Espace hébergeur":"Host dashboard",body:isArabic?"أضف مؤسستك وتابع الغرف والطلبات.":locale==="fr"?"Gérer vos hébergements et réservations.":"Manage your properties and reservations."},
     { href: "/marketplace", title: isArabic ? "متجر الأفلييت" : "Affiliate Marketplace", body: isArabic ? "تصفح المنتجات المختارة وانتقل إلى متاجر الشركاء." : "Browse curated products and continue to partner stores." },
     { href: "/travel-partners", title: isArabic ? "رفقاء السفر" : "Travel Partners", body: isArabic ? "اكتشف مجتمع المسافرين." : "Discover the traveler community." },
     { href: "/camping", title: isArabic ? "أماكن التخييم" : "Camping", body: isArabic ? "استكشف أماكن التخييم." : "Explore camping destinations." },

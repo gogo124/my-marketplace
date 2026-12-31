@@ -48,6 +48,7 @@ assert.ok("error" in invalidMessage, "expected oversized message to fail");
 const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 const validTravelPost = validateTravelPostPayload({
   destination: "Agadir",
+  city: "Casablanca",
   date: tomorrow,
   description: "We are planning a weekend trip and looking for one more serious traveler to join us.",
   phoneNumber: "+212612345678",
@@ -58,6 +59,7 @@ assert.ok(!("error" in validTravelPost), "expected a valid travel post payload")
 
 const validArabicGenderTravelPost = validateTravelPostPayload({
   destination: "Agadir",
+  city: "Casablanca",
   date: tomorrow,
   description: "We are planning a weekend trip and looking for one more serious traveler to join us.",
   phoneNumber: "+212612345678",
@@ -68,6 +70,7 @@ assert.ok(!("error" in validArabicGenderTravelPost), "expected arabic gender val
 
 const invalidTravelPost = validateTravelPostPayload({
   destination: "Agadir",
+  city: "Casablanca",
   date: "2020-01-01",
   description: "We are planning a weekend trip and looking for one more serious traveler to join us.",
   phoneNumber: "+212612345678",

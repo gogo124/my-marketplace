@@ -20,6 +20,7 @@ export function SiteFooter({ lang }: { lang?: string }) {
         </div>
         <nav aria-label={locale === "ar" ? "روابط الاستكشاف" : "Explore"} className="flex flex-col gap-3 text-sm">
           <Link className="text-white/75 hover:text-white" href={withLocale("/destinations", locale)}>{locale === "ar" ? "الوجهات" : locale === "fr" ? "Destinations" : "Destinations"}</Link>
+          <Link className="text-white/75 hover:text-white" href={withLocale("/stays", locale)}>{locale === "ar" ? "الإقامات" : locale === "fr" ? "Hébergements" : "Stays"}</Link>
           <Link className="text-white/75 hover:text-white" href={withLocale("/camping", locale)}>{locale === "ar" ? "التخييم" : "Camping"}</Link>
           <Link className="text-white/75 hover:text-white" href={withLocale("/activities", locale)}>{locale === "ar" ? "الأنشطة" : locale === "fr" ? "Activités" : "Activities"}</Link>
           <Link className="text-white/75 hover:text-white" href={withLocale("/marketplace", locale)}>{locale === "ar" ? "المتجر" : "Marketplace"}</Link>

@@ -11,6 +11,7 @@ import { LocaleDocumentSync } from "@/components/locale-document-sync";
 import { getDirection, resolveLocale, SITE_LOCALE_COOKIE } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
+import "./stays.css";
 
 const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
