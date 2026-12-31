@@ -225,6 +225,13 @@ export function canChange(
       (next === "noShow" && b.start < now))
   );
 }
+export function nightlyFrom(room: Room, units = 1) {
+  const now = today();
+  const plan = room.rules
+    .filter((r) => r.end > now && r.stock >= units)
+    .map((r) => Math.round((r.rate * (100 - r.discount)) / 100));
+  return Math.min(room.rate, ...plan);
+}
 export function minQuote(stay: PublicStay, query: Search) {
   const prices = stay.rooms.flatMap((room) => {
     if (query.start || query.end) {
@@ -232,14 +239,12 @@ export function minQuote(stay: PublicStay, query: Search) {
       return result ? [result.total] : [];
     }
     if (room.capacity * query.units < query.guests || query.units > room.stock) return [];
-    const now = today();
-    const plan = room.rules
-      .filter((r) => r.end > now && r.stock >= query.units)
-      .map((r) => Math.round((r.rate * (100 - r.discount)) / 100));
-    return [Math.min(room.rate, ...plan) * query.units];
+    return [nightlyFrom(room, query.units) * query.units];
   });
   return prices.length ? Math.min(...prices) : null;
 }
+// The initial party must fit every valid room, including single rooms.
+export const defaultGuests = 1;
 export function parseSearch(params: Record<string, string | undefined>): Search {
   const count = (v: string | undefined, fallback: number, max: number) =>
     Math.min(max, Math.max(1, Math.floor(Number(v) || fallback)));
@@ -249,7 +254,7 @@ export function parseSearch(params: Record<string, string | undefined>): Search 
     q: String(params.q || "").slice(0, 80),
     start: day(params.start),
     end: day(params.end),
-    guests: Math.max(units, count(params.guests, 2, 100)),
+    guests: Math.max(units, count(params.guests, defaultGuests, 100)),
     units,
   };
 }

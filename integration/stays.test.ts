@@ -2,7 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
-import { canChange, datesOk, quote, shift, today, type Room } from "../lib/stays/domain";
+import {
+  canChange,
+  datesOk,
+  minQuote,
+  nightlyFrom,
+  parseSearch,
+  queryString,
+  quote,
+  shift,
+  today,
+  type PublicStay,
+  type Room,
+} from "../lib/stays/domain";
 import { execute } from "../lib/stays/actions";
 import { db, searchStays, workspace, totals, activeUser, inbox } from "../lib/stays/store";
 import { rules } from "../lib/stays/validation";
@@ -39,6 +51,40 @@ const sample = {
   fee: 25,
   cancellationDays: 1,
 };
+test("Single rooms can be browsed and booked with the same party size and price", () => {
+  const single = {
+    ...room,
+    capacity: 1,
+    stock: 1,
+    rate: 1000,
+    rules: [{ start, end, stock: 1, rate: 1000, discount: 10 }],
+  };
+  const stay: PublicStay = {
+    ...sample,
+    _id: "test-stay",
+    kind: "guesthouse",
+    amenities: ["wifi"],
+    rooms: [single],
+    fee: 15,
+    revision: 1,
+    rating: 0,
+    count: 0,
+    busy: [],
+    reviews: [],
+  };
+  const browse = parseSearch({});
+  assert.equal(browse.guests, 1);
+  assert.equal(minQuote(stay, browse), 900);
+  assert.equal(nightlyFrom(single), 900);
+  const params = Object.fromEntries(new URLSearchParams(queryString(browse, "ar")));
+  const trip = parseSearch({ ...params, start, end: shift(start, 1) });
+  assert.equal(minQuote(stay, trip), 915);
+  assert.equal(quote(single, stay, trip, [])?.total, 915);
+  assert.equal(minQuote(stay, parseSearch({ guests: "2" })), null);
+  assert.equal(minQuote(stay, { ...trip, guests: 2 }), null);
+  assert.equal(quote(single, stay, { ...trip, guests: 2 }, []), null);
+  assert.equal(parseSearch({ units: "3" }).guests, 3);
+});
 test("Calendar and pricing including checkout boundaries", () => {
   assert.equal(datesOk("2027-02-30", "2027-03-02"), false);
   assert.equal(datesOk(start, start), false);

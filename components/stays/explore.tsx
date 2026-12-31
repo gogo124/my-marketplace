@@ -23,6 +23,7 @@ import { withLocale, type SiteLocale } from "@/lib/i18n";
 import { terms, translate, message } from "@/lib/stays/copy";
 import {
   amenities,
+  defaultGuests,
   kinds,
   mad,
   minQuote,
@@ -161,7 +162,14 @@ export function Card({
       </p>
       <div className="st-row st-between">
         <div>
-          {price === null ? <strong>{t("تحقق من التوفر", "Voir les disponibilités", "Check availability")}</strong> : <>{!query.start ? t("ابتداءً من ", "Dès ", "From ") : null}<strong>{mad(price, lang)}</strong> <small>{query.start ? c.total : c.perNight}</small></>}
+          {price === null ? (
+            <strong>{t("تحقق من التوفر", "Voir les disponibilités", "Check availability")}</strong>
+          ) : (
+            <>
+              {!query.start ? t("ابتداءً من ", "Dès ", "From ") : null}
+              <strong>{mad(price, lang)}</strong> <small>{query.start ? c.total : c.perNight}</small>
+            </>
+          )}
         </div>
         <Link href={href} aria-label={c.more + " · " + s.name} className="st-icon">
           <ArrowUpRight size={20} />
@@ -203,6 +211,7 @@ export function Explore({
   const count = [kind, limit, score, ...needed].filter(Boolean).length;
   const error = !!(query.start || query.end) && !datesOk(query.start, query.end);
   const results = useMemo(() => {
+    const browsing = !query.start && !query.end && query.guests === defaultGuests && query.units === 1;
     const matches = stays.flatMap((s) => {
       if (
         !normalize(s.name + " " + s.town + " " + s.address).includes(normalize(query.q)) ||
@@ -212,8 +221,7 @@ export function Explore({
         !needed.every((a) => s.amenities.includes(a))
       )
         return [];
-      const browsing = !query.start && !query.end && query.guests === 2 && query.units === 1;
-      const price = minQuote(s, browsing ? { ...query, guests: 1 } : query);
+      const price = minQuote(s, query);
       if ((!browsing && price === null) || (limit && (price === null || price > Number(limit)))) return [];
       return [{ s, price }];
     });
@@ -228,7 +236,10 @@ export function Explore({
         lat: s.lat,
         lng: s.lng,
         name: s.name,
-        price: price === null ? translate(lang)("تحقق من التوفر", "Disponibilité", "Availability") : mad(price, lang),
+        price:
+          price === null
+            ? translate(lang)("تحقق من التوفر", "Disponibilité", "Availability")
+            : mad(price, lang),
         url: "/stays/" + s._id + "?" + queryString(query, lang),
       })),
     [results, lang, query],
@@ -242,7 +253,9 @@ export function Explore({
     order("default");
   }
   const options = [...new Set(stays.map((s) => s.town))];
-  const isSearch = Boolean(query.q || query.start || query.end || query.units > 1 || query.guests !== 2);
+  const isSearch = Boolean(
+    query.q || query.start || query.end || query.units > 1 || query.guests !== defaultGuests,
+  );
   return (
     <main className="mtst st-explore">
       <section className="st-hero">
@@ -429,9 +442,9 @@ export function Explore({
                   <h3>{c.noResults}</h3>
                   <p>
                     {t(
-                      "جرّب تواريخ أخرى أو غيّر الوجهة.",
-                      "Modifiez la destination ou les dates.",
-                      "Try changing the dates or destination.",
+                      "راجع عدد المسافرين والغرف، أو جرّب تواريخ أو وجهة أخرى.",
+                      "Vérifiez le nombre de voyageurs et de chambres ou essayez d’autres dates ou une autre destination.",
+                      "Check the number of guests and rooms, or try different dates or a different destination.",
                     )}
                   </p>
                   <button

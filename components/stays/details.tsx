@@ -20,6 +20,7 @@ import {
   type PublicStay,
   queryString,
   minQuote,
+  nightlyFrom,
   quote,
   mad,
   shift,
@@ -80,6 +81,14 @@ export function Detail({
     })
     .slice(0, 3);
   const dates = datesOk(query.start, query.end);
+  const unavailable = (capacity: number) =>
+    query.guests > capacity * query.units
+      ? t(
+          `عدد المسافرين أكبر من السعة. الحد الأقصى لكل غرفة هو ${capacity}.`,
+          `Capacité dépassée. Maximum par chambre : ${capacity}.`,
+          `Too many guests. Maximum per room: ${capacity}.`,
+        )
+      : message(lang, "sold");
   const shots = Array.from(new Set([...s.photos, ...s.rooms.flatMap((r) => r.photos)]));
   const shown = shots.slice(0, 5);
   const path = "/stays/" + s._id;
@@ -259,8 +268,11 @@ export function Detail({
                         {price
                           ? mad(price.total, lang) + " · " + c.total
                           : dates
-                            ? message(lang, "sold")
-                            : mad(r.rate, lang) + " / " + c.perNight}
+                            ? unavailable(r.capacity)
+                            : t("ابتداءً من ", "Dès ", "From ") +
+                              mad(nightlyFrom(r), lang) +
+                              " / " +
+                              c.perNight}
                       </strong>
                     </div>
                     <button
@@ -357,7 +369,7 @@ export function Detail({
             {summary ?? (
               <p>
                 {dates
-                  ? message(lang, "sold")
+                  ? unavailable(room.capacity)
                   : t(
                       "حدّد التواريخ لمعرفة المجموع.",
                       "Choisissez vos dates pour obtenir le total.",
