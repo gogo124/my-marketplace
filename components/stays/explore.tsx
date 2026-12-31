@@ -125,7 +125,7 @@ export function Card({
   s: PublicStay;
   lang: SiteLocale;
   query: Search;
-  price: number;
+  price: number | null;
   saved: boolean;
   toggle: () => void;
 }) {
@@ -161,8 +161,7 @@ export function Card({
       </p>
       <div className="st-row st-between">
         <div>
-          {!query.start ? t("ابتداءً من ", "Dès ", "From ") : null}
-          <strong>{mad(price, lang)}</strong> <small>{query.start ? c.total : c.perNight}</small>
+          {price === null ? <strong>{t("تحقق من التوفر", "Voir les disponibilités", "Check availability")}</strong> : <>{!query.start ? t("ابتداءً من ", "Dès ", "From ") : null}<strong>{mad(price, lang)}</strong> <small>{query.start ? c.total : c.perNight}</small></>}
         </div>
         <Link href={href} aria-label={c.more + " · " + s.name} className="st-icon">
           <ArrowUpRight size={20} />
@@ -213,11 +212,12 @@ export function Explore({
         !needed.every((a) => s.amenities.includes(a))
       )
         return [];
-      const price = minQuote(s, query);
-      if (price === null || (limit && price > Number(limit))) return [];
+      const browsing = !query.start && !query.end && query.guests === 2 && query.units === 1;
+      const price = minQuote(s, browsing ? { ...query, guests: 1 } : query);
+      if ((!browsing && price === null) || (limit && (price === null || price > Number(limit)))) return [];
       return [{ s, price }];
     });
-    if (sort === "price") matches.sort((a, b) => a.price - b.price);
+    if (sort === "price") matches.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     if (sort === "rating") matches.sort((a, b) => b.s.rating - a.s.rating || b.s.count - a.s.count);
     return matches;
   }, [stays, favorite, saved, kind, score, needed, query, limit, sort]);
@@ -228,7 +228,7 @@ export function Explore({
         lat: s.lat,
         lng: s.lng,
         name: s.name,
-        price: mad(price, lang),
+        price: price === null ? translate(lang)("تحقق من التوفر", "Disponibilité", "Availability") : mad(price, lang),
         url: "/stays/" + s._id + "?" + queryString(query, lang),
       })),
     [results, lang, query],
