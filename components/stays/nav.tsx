@@ -12,10 +12,12 @@ import { signOut } from "next-auth/react";
 export function StayNav({
   signed,
   admin,
+  partner,
   links,
 }: {
   signed: boolean;
   admin: boolean;
+  partner: boolean;
   links: { href: string; label: string }[];
 }) {
   const path = usePathname(),
@@ -55,12 +57,12 @@ export function StayNav({
             <CalendarDays size={16} />
             {c.bookings}
           </Link>
-          <Link
+          {partner ? <Link
             href={withLocale("/host/stays", lang)}
             aria-current={path === "/host/stays" ? "page" : undefined}
           >
             {c.host}
-          </Link>
+          </Link> : null}
         </nav>
         <div className="st-nav-actions">
           <label>
@@ -104,7 +106,7 @@ export function StayNav({
             }}
           >
             <Link href={withLocale("/dashboard/stays", lang)}>{c.bookings}</Link>
-            <Link href={withLocale("/host/stays", lang)}>{c.host}</Link>
+            {partner ? <Link href={withLocale("/host/stays", lang)}>{c.host}</Link> : null}
             {admin ? (
               <Link href={withLocale("/admin/stays", lang)}>
                 {t("إدارة الإقامات", "Gestion des séjours", "Stay management")}

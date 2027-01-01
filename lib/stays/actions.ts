@@ -87,6 +87,7 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
           await d.events.insertOne(event(actor, what, subject), { session });
         };
         if (action === "save") {
+          check(actor.partner, "denied", 403);
           const data = listing(p.stay),
             stamp = now();
           if (!p.id) {
@@ -261,7 +262,7 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
         check(b, "missing", 404);
         const guest = b.user === actor.id,
           host = b.owner === actor.id;
-        check(guest || host || actor.admin, "denied", 403);
+        check(guest || (host && actor.partner) || actor.admin, "denied", 403);
         const patch = async (fields: Partial<Booking>, what = action) => {
           const changed = await d.bookings.updateOne(
             { _id: ref, status: b.status },

@@ -12,6 +12,8 @@ const UserSchema = new Schema(
       enum: ["user", "agency", "renter", "admin"],
       default: "user"
     },
+    stayPartnerStatus: { type: String, enum: ["none", "pending", "approved", "rejected"], default: "none" },
+    stayPartnerApplication: { name: String, town: String, phone: String, note: String, submittedAt: Date },
     sellerVerificationStatus: {
       type: String,
       enum: ["unverified", "verified"],

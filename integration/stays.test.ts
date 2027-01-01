@@ -126,6 +126,9 @@ test("Transactional booking lifecycle, isolation, host moderation and reviews", 
   );
   const [host, a, b, admin] = await Promise.all(people.slice(0, 4).map((x) => activeUser(String(x._id))));
   await assert.rejects(activeUser(String(people[4]._id)), /login/);
+  await assert.rejects(execute(host, { action: "save", stay: sample }), /denied/);
+  await User.updateOne({ _id: host.id }, { $set: { stayPartnerStatus: "approved" } });
+  host.partner = true;
   const { id } = await execute(host, { action: "save", stay: sample });
   assert.equal((await searchStays()).length, 0);
   const publish = { action: "moderate", id, publication: "published", revision: 1, commission: 10 };
@@ -191,7 +194,7 @@ test("Transactional booking lifecycle, isolation, host moderation and reviews", 
   assert.ok(quote(room, sample, { ...order, start: end, end: shift(end, 2) }, busy));
   assert.equal((await workspace(guest, "guest")).total, 1);
   assert.equal((await workspace(guest, "guest")).bookings[0].arrivalInfo?.contact, sample.contact);
-  assert.equal((await workspace(guest, "host")).bookings.length, 0);
+  await assert.rejects(workspace(guest, "host"), /denied/);
   await assert.rejects(
     execute(host, {
       action: "save",

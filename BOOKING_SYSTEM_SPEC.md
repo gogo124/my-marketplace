@@ -11,7 +11,7 @@ The interface accepts `?lang=ar`, `?lang=fr` and `?lang=en`. Property descriptio
 | `/stays` | Browse approved properties by destination, dates, guests and units. Combine price, rating, type and amenity filters. Switch to price pins on the map or save favourites in this browser. A new catalogue contains no fabricated inventory or reviews. |
 | `/stays/[id]` | Compare room photos, capacity, beds, facilities, location, times, prices and cancellation terms. Sign in, review each night and the full amount in MAD, then send a request. Keep the MT reference. |
 | `/dashboard/stays` | See this account’s bookings. View directions and contact details upon confirmation. Cancel within the permitted deadline, report an issue or review a completed stay. |
-| `/host/stays` | A signed-in host can submit their own properties, manage rooms, set prices and stock by date, view availability, accept or decline requests, record outcomes and reply to reviews. |
+| `/host/stays` | An admin-approved host can submit their own properties, manage rooms, set prices and stock by date, view availability, accept or decline requests, record outcomes and reply to reviews. |
 | `/admin/stays` | Administrators can approve, return or suspend listings, set commission, oversee bookings, handle complaints, moderate reviews, record settlement and inspect recent events and pending mail. |
 | `/api/stays/notices` | Private, uncached booking notifications scoped to the current account. The bell shows up to 20 notices, unread first, and links to the exact reservation. |
 | `/api/stays` | Authenticated JSON POST. The server rechecks account status, permissions, inputs, state transitions, prices and inventory. |
@@ -37,3 +37,7 @@ The interface accepts `?lang=ar`, `?lang=fr` and `?lang=en`. Property descriptio
 4. Run `npm ci`, `npm run typecheck`, `npm run test:smoke`, `npm run test:stays` and `npm run build`. The stay tests start an isolated MongoDB replica set and may download MongoDB on first run. They cover concurrent acceptance of the last units, closure boundaries, tampered totals, duplicate submissions, permissions, cancellations, reviews, disputes, settlement and mail records.
 5. For a browser check, use separate host, administrator and traveller accounts in an isolated environment. Submit a property and room with photos, approve it, find it by dates and pin, request it on mobile, accept it, check the calendar and directions, cancel as guest, then verify the nights reopen. Test actual image delivery and mail separately with authorized recipients.
 6. Before public launch verify the first partner’s address, photo rights, stock, prices, cancellation policy and commission agreement. Review any outstanding legacy bookings. Validate the map provider and search performance as the catalogue grows. The initial catalogue is filtered in the browser. A larger inventory will require server-side pagination and geographic filtering.
+
+## Partner access
+
+Travellers apply at `/stays/partner`; administrators review applications in `/admin/stays`. Only approved hosts can use `/host/stays` or create and manage listings. Existing owners of listings retain access to their records. Booking and public browsing remain available to ordinary travellers.

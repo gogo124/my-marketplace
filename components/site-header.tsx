@@ -14,6 +14,7 @@ type SiteHeaderProps = {
     user?: {
       name?: string | null;
       role?: "user" | "agency" | "renter" | "admin";
+      stayPartnerStatus?: "none" | "pending" | "approved" | "rejected";
       canCreateAgency?: boolean;
       canCreateRenter?: boolean;
       sellerStatus?: "none" | "pending" | "active" | "expired" | "suspended" | "rejected";
@@ -75,7 +76,7 @@ export function SiteHeader({ session }: SiteHeaderProps) {
   useEffect(() => { setIsOpen(false); }, [pathname, searchParams]);
 
   if (pathname === "/stays" || pathname.startsWith("/stays/") || pathname === "/host/stays" || pathname === "/dashboard/stays") {
-    return <StayNav signed={Boolean(session?.user)} admin={isAdmin} links={primaryNavigation}/>;
+    return <StayNav signed={Boolean(session?.user)} admin={isAdmin} partner={isAdmin || session?.user?.stayPartnerStatus === "approved"} links={primaryNavigation}/>;
   }
 
   return (

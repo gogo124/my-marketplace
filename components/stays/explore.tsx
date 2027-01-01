@@ -516,9 +516,9 @@ export function Explore({
                 "Add photos, set your rates and manage availability. You decide which requests to accept.",
               )}
             </p>
-            <Link className="st-btn" href={withLocale("/host/stays", lang)}>
+            <Link className="st-btn" href={withLocale("/stays/partner", lang)}>
               <HousePlus size={19} />
-              {c.list}
+              {t("قدّم طلب شراكة", "Devenir partenaire", "Apply to partner")}
             </Link>
           </div>
         </section>

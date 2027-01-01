@@ -26,6 +26,7 @@ export async function WorkspacePage({
   if (!user?.user.id) redirect(buildLoginPath(path, "lang=" + lang, lang));
   const actor = await activeUser(user.user.id);
   if (scope === "admin" && !actor.admin) redirect("/");
+  if (scope === "host" && !actor.partner) redirect("/stays/partner?lang=" + lang);
   const page = Math.max(1, Math.min(10000, Math.floor(Number(params.page) || 1)));
   const filter = String(params.filter ?? "").slice(0, 20),
     stay = String(params.stay ?? "").slice(0, 64);

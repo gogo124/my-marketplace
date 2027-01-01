@@ -16,13 +16,20 @@ import {
   type Workspace,
 } from "./domain";
 
-export type Actor = { id: string; admin: boolean; email: string; name: string };
+export type Actor = { id: string; admin: boolean; partner: boolean; email: string; name: string };
 export async function activeUser(userId: string): Promise<Actor> {
   check(/^[a-f\d]{24}$/i.test(userId), "login", 401);
   await connectToDatabase();
-  const user = await User.findById(userId).select("role accountStatus email name").lean();
+  const user = await User.findById(userId).select("role accountStatus email name stayPartnerStatus").lean();
   check(user && user.accountStatus !== "disabled", "login", 401);
-  return { id: userId, admin: user.role === "admin", email: user.email, name: user.name };
+  // Existing hosts must retain access to reservations created before the approval workflow.
+  const partner = user.role === "admin" || user.stayPartnerStatus === "approved" ||
+    (user.stayPartnerStatus !== "rejected" && !!(await mongooseStayOwner(userId)));
+  return { id: userId, admin: user.role === "admin", partner, email: user.email, name: user.name };
+}
+async function mongooseStayOwner(userId: string) {
+  const mongoose = await connectToDatabase();
+  return mongoose.connection.db!.collection("mt_stays").findOne({ owner: userId }, { projection: { _id: 1 } });
 }
 export async function db() {
   const mongoose = await connectToDatabase();
@@ -190,7 +197,7 @@ export async function workspace(
 ): Promise<Workspace> {
   const admin = scope === "admin",
     host = scope === "host";
-  check(!admin || actor.admin, "denied", 403);
+  check(admin ? actor.admin : scope !== "host" || actor.partner, "denied", 403);
   const d = await db();
   const states = ["pending", "confirmed", "declined", "cancelled", "completed", "noShow"] as const;
   const status = states.find((x) => x === filter);
@@ -235,7 +242,7 @@ export async function workspace(
   return { stays, bookings, events, mail, total, page, emailReady: isMailReady() };
 }
 export async function totals(actor: Actor, admin: boolean) {
-  check(!admin || actor.admin, "denied", 403);
+  check(admin ? actor.admin : actor.partner, "denied", 403);
   const d = await db();
   return d.bookings
     .aggregate<{ _id: string; count: number; gross: number; balance: number }>([
