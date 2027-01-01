@@ -186,9 +186,9 @@ export function Editor({
     }
   }
   const position = t(
-    "كليكي على مكان المؤسسة فالخريطة باش يتعمرو الإحداثيات. تقدر تبدلهم بيدك.",
-    "Cliquez sur l'emplacement sur la carte pour remplir les coordonnées. Vous pouvez les corriger manuellement.",
-    "Click the property location on the map to fill the coordinates. You can also edit them manually.",
+    "استعمل موقعي الحالي إلا كنت فالمؤسسة، أو اختَر المكان فالخريطة وجرّ الدبوس للتدقيق.",
+    "Utilisez votre position si vous êtes sur place, ou choisissez sur la carte et déplacez l'épingle.",
+    "Use your location if you're at the property, or select it on the map and drag the pin to adjust.",
   );
   return (
     <form
