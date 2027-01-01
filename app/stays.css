@@ -533,6 +533,14 @@ body:has(.st-nav) footer {
   isolation: isolate;
   z-index: 0;
 }
+.st-location-picker {
+  width: 100%;
+  height: clamp(300px, 42vw, 430px);
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  z-index: 0;
+  isolation: isolate;
+}
 .st-pin span {
   display: block;
   background: var(--pine);

@@ -17,6 +17,7 @@ import {
 } from "@/lib/stays/domain";
 import { terms, translate, message } from "@/lib/stays/copy";
 import { useMutation } from "./shared";
+import { LocationPicker } from "./location-picker";
 
 type Draft = Listing & { contact: string };
 const newRoom = (): Room => ({
@@ -185,9 +186,9 @@ export function Editor({
     }
   }
   const position = t(
-    "انسخ الإحداثيات من دبوس المؤسسة على الخريطة.",
-    "Copiez les coordonnées du repère sur la carte.",
-    "Copy the coordinates from the property’s map pin.",
+    "كليكي على مكان المؤسسة فالخريطة باش يتعمرو الإحداثيات. تقدر تبدلهم بيدك.",
+    "Cliquez sur l'emplacement sur la carte pour remplir les coordonnées. Vous pouvez les corriger manuellement.",
+    "Click the property location on the map to fill the coordinates. You can also edit them manually.",
   );
   return (
     <form
@@ -303,6 +304,8 @@ export function Editor({
                 Google Maps
               </a>
             </div>
+            <LocationPicker lat={s.lat} lng={s.lng} lang={lang}
+              onSelect={(point) => change(point)} />
             <label className="st-wide">
               {t("وصف الإقامة", "Description", "Description")}
               <textarea
