@@ -350,6 +350,24 @@ export function WorkspaceView({
   const completed = stats.find((x) => x._id === "completed");
   return (
     <div className={"mtst st-work " + (!admin ? "st-in st-pad" : "")}>
+      {admin && (
+        <div className="st-row">
+          <Link className="st-line" href={withLocale("/admin", lang)}>
+            {t("لوحة الإدارة", "Administration", "Admin")}
+          </Link>
+          <Link className="st-line" href={withLocale("/admin/places", lang)}>
+            {t("المخيمات والشركاء", "Campings et partenaires", "Campsites & partners")}
+          </Link>
+        </div>
+      )}
+      {host && editing === undefined && (
+        <div className="st-row">
+          <h2>{t("فضاء الشركاء", "Espace partenaire", "Partner dashboard")}</h2>
+          <span>
+            {data.stays.filter((s) => s.kind === "camp").length} {t("مخيمات", "campings", "campsites")}
+          </span>
+        </div>
+      )}
       {editing !== undefined ? (
         <Editor
           current={editing}

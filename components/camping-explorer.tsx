@@ -35,15 +35,7 @@ import { CampingMap, type Bounds } from "./camping-map";
 import { Card, useSaved } from "./camping-card";
 import { CampingForm } from "./camping-form";
 
-export function Explorer({
-  places,
-  initial,
-  lang,
-}: {
-  places: Camp[];
-  initial: string;
-  lang: SiteLocale;
-}) {
+export function Explorer({ places, initial, lang }: { places: Camp[]; initial: string; lang: SiteLocale }) {
   const t = translate(lang),
     labels = options(lang),
     save = useSaved(),
@@ -65,10 +57,7 @@ export function Explorer({
     [focus, pick] = useState<Camp>(),
     [open, expand] = useState(false),
     [active, select] = useState("");
-  const index = useMemo(
-    () => places.map((c) => ({ c, text: lookup(c) })),
-    [places],
-  );
+  const index = useMemo(() => places.map((c) => ({ c, text: lookup(c) })), [places]);
   const matches = useMemo(
     () =>
       index
@@ -82,13 +71,7 @@ export function Explorer({
   );
   const cities = useMemo(
     () =>
-      Array.from(
-        new Set(
-          places
-            .filter((c) => !region || c.region === +region)
-            .map((c) => c.city),
-        ),
-      ).sort(),
+      Array.from(new Set(places.filter((c) => !region || c.region === +region).map((c) => c.city))).sort(),
     [places, region],
   );
   const results = useMemo(() => {
@@ -96,43 +79,28 @@ export function Explorer({
       (c) =>
         (!city || city === c.city) &&
         (!region || c.region === +region) &&
-        (!area ||
-          (c.lat >= area[0] &&
-            c.lat <= area[2] &&
-            c.lng >= area[1] &&
-            c.lng <= area[3])) &&
+        (!area || (c.lat >= area[0] && c.lat <= area[2] && c.lng >= area[1] && c.lng <= area[3])) &&
         (!position || !radius || distance(position, c) <= +radius) &&
-        ((!min && !max) ||
-          c.rates.some(
-            (r) => (!min || r.amount >= +min) && (!max || r.amount <= +max),
-          )) &&
+        ((!min && !max) || c.rates.some((r) => (!min || r.amount >= +min) && (!max || r.amount <= +max))) &&
         only.every((o) =>
           o === "photos"
             ? c.photos.length
-            : o === "verified"
-              ? c.verified
-              : o === "saved"
-                ? save.saved.includes(c.slug)
-                : o === "phone"
-                  ? c.phoneVerified
-                  : c.features.includes(o as Facility),
+            : o === "official"
+              ? c.official
+              : o === "bookable"
+                ? !!c.bookingId
+                : o === "verified"
+                  ? c.verified
+                  : o === "saved"
+                    ? save.saved.includes(c.slug)
+                    : o === "phone"
+                      ? c.phoneVerified
+                      : c.features.includes(o as Facility),
         ),
     );
-    if (position)
-      list.sort((a, b) => distance(position, a) - distance(position, b));
+    if (position) list.sort((a, b) => distance(position, a) - distance(position, b));
     return list;
-  }, [
-    matches,
-    city,
-    region,
-    area,
-    position,
-    radius,
-    min,
-    max,
-    only,
-    save.saved,
-  ]);
+  }, [matches, city, region, area, position, radius, min, max, only, save.saved]);
   function reset() {
     more(12);
     highlight("");
@@ -194,8 +162,7 @@ export function Explorer({
     ["desert", Sun],
     ["forest", TreePine],
   ] as const;
-  const go = () =>
-    anchor.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  const go = () => anchor.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   const suggestions = [
     ...new Set([
       ...cities.filter((c) => norm(c).startsWith(norm(q))),
@@ -204,6 +171,8 @@ export function Explorer({
     ]),
   ].slice(0, 7);
   const filterExtra = {
+    bookable: t("Bookable online", "Réservable en ligne", "قابل للحجز"),
+    official: t("Official partners", "Partenaires officiels", "الشركاء الرسميون"),
     ...labels,
     photos: t("Has photos", "Avec photos", "مع صور"),
     verified: t("Cross-checked", "Recoupé", "تمت المطابقة"),
@@ -213,12 +182,8 @@ export function Explorer({
     <>
       <header className="cp-hero">
         <div>
-          <span className="cp-kicker">
-            Moroccan Trip &nbsp; / &nbsp; {t("Camping", "Camping", "تخييم")}
-          </span>
-          <h1>
-            {t("Where will you camp?", "Où allez-vous camper ?", "أين ستخيّم؟")}
-          </h1>
+          <span className="cp-kicker">Moroccan Trip &nbsp; / &nbsp; {t("Camping", "Camping", "تخييم")}</span>
+          <h1>{t("Where will you camp?", "Où allez-vous camper ?", "أين ستخيّم؟")}</h1>
           <p>
             {t(
               "From the Atlantic coast to the dunes of Merzouga",
@@ -237,11 +202,7 @@ export function Explorer({
         >
           <Search />
           <input
-            aria-label={t(
-              "Search campsites",
-              "Chercher un camping",
-              "البحث عن مخيم",
-            )}
+            aria-label={t("Search campsites", "Chercher un camping", "البحث عن مخيم")}
             placeholder={t(
               "Campsite, city or region",
               "Camping, ville ou région",
@@ -290,10 +251,7 @@ export function Explorer({
             <LocateFixed size={18} />
             <span>{t("Near me", "À proximité", "قريب مني")}</span>
           </button>
-          <button
-            aria-label={t("Search", "Chercher", "بحث")}
-            className="cp-btn orange"
-          >
+          <button aria-label={t("Search", "Chercher", "بحث")} className="cp-btn orange">
             <Search size={17} />
             <span>{t("Explore", "Explorer", "اكتشف")}</span>
           </button>
@@ -301,30 +259,17 @@ export function Explorer({
       </header>
       <div className="cp-tools" ref={anchor}>
         <div className="cp-row cp-scroll">
-          <button
-            className="cp-btn"
-            aria-expanded={open}
-            onClick={() => expand(!open)}
-          >
+          <button className="cp-btn" aria-expanded={open} onClick={() => expand(!open)}>
             <SlidersHorizontal size={17} />
             {t("Filters", "Filtres", "تصفية")} <ChevronDown size={15} />
           </button>
           {chips.map(([f, Icon]) => (
-            <button
-              className="cp-chip"
-              key={f}
-              aria-pressed={only.includes(f)}
-              onClick={() => toggle(f)}
-            >
+            <button className="cp-chip" key={f} aria-pressed={only.includes(f)} onClick={() => toggle(f)}>
               <Icon size={17} />
               {labels[f]}
             </button>
           ))}
-          <button
-            className="cp-chip"
-            aria-pressed={only.includes("saved")}
-            onClick={() => toggle("saved")}
-          >
+          <button className="cp-chip" aria-pressed={only.includes("saved")} onClick={() => toggle("saved")}>
             <Heart size={16} />
             {t("Saved", "Favoris", "المحفوظات")} {save.saved.length || ""}
           </button>
@@ -362,9 +307,7 @@ export function Explorer({
                     reset();
                   }}
                 >
-                  <option value="">
-                    {t("All regions", "Toutes les régions", "كل الجهات")}
-                  </option>
+                  <option value="">{t("All regions", "Toutes les régions", "كل الجهات")}</option>
                   {regions.map((r, i) => (
                     <option key={r[0]} value={i + 1}>
                       {regionName(i + 1, lang)}
@@ -373,11 +316,7 @@ export function Explorer({
                 </select>
               </label>
               <label>
-                {t(
-                  "City or locality",
-                  "Ville ou localité",
-                  "المدينة أو البلدة",
-                )}
+                {t("City or locality", "Ville ou localité", "المدينة أو البلدة")}
                 <select
                   value={city}
                   onChange={(e) => {
@@ -385,9 +324,7 @@ export function Explorer({
                     reset();
                   }}
                 >
-                  <option value="">
-                    {t("All cities", "Toutes les villes", "كل المدن")}
-                  </option>
+                  <option value="">{t("All cities", "Toutes les villes", "كل المدن")}</option>
                   {cities.map((c) => (
                     <option key={c} value={c}>
                       {cityName(
@@ -420,12 +357,7 @@ export function Explorer({
             </div>
             <div className="cp-row">
               {Object.entries(filterExtra).map(([k, v]) => (
-                <button
-                  key={k}
-                  className="cp-chip"
-                  aria-pressed={only.includes(k)}
-                  onClick={() => toggle(k)}
-                >
+                <button key={k} className="cp-chip" aria-pressed={only.includes(k)} onClick={() => toggle(k)}>
                   {only.includes(k) && <Check size={14} />}
                   {v}
                 </button>
@@ -440,6 +372,28 @@ export function Explorer({
             </p>
           </div>
         )}
+      </div>
+      <div className="cp-row" style={{ marginBlock: 14 }}>
+        {[
+          ["", t("All campsites", "Tous les campings", "كل المخيمات")],
+          ["official", filterExtra.official],
+          ["bookable", filterExtra.bookable],
+        ].map(([key, name]) => {
+          const active = key ? only.includes(key) : !only.some((x) => x === "bookable" || x === "official");
+          return (
+            <button
+              key={key}
+              className="cp-chip"
+              aria-pressed={active}
+              style={active ? { color: "white", background: "#103e32" } : {}}
+              onClick={() =>
+                filter([...only.filter((x) => x !== "official" && x !== "bookable"), ...(key ? [key] : [])])
+              }
+            >
+              {name}
+            </button>
+          );
+        })}
       </div>
       <div className="cp-between">
         <h2 aria-live="polite">
@@ -457,14 +411,7 @@ export function Explorer({
               {t("Map area", "Zone", "النطاق")} <X size={14} />
             </button>
           )}
-          {(only.length > 0 ||
-            q ||
-            city ||
-            region ||
-            position ||
-            min ||
-            max ||
-            area) && (
+          {(only.length > 0 || q || city || region || position || min || max || area) && (
             <button className="cp-reset" onClick={clear}>
               {t("Reset", "Effacer", "مسح الفلاتر")}
             </button>
@@ -480,13 +427,7 @@ export function Explorer({
           {!results.length ? (
             <div className="cp-empty">
               <Tent size={42} />
-              <h3>
-                {t(
-                  "No matching campsites",
-                  "Aucun résultat",
-                  "لا توجد مخيمات مطابقة",
-                )}
-              </h3>
+              <h3>{t("No matching campsites", "Aucun résultat", "لا توجد مخيمات مطابقة")}</h3>
               <button className="cp-btn" onClick={clear}>
                 {t("Show all", "Tout afficher", "عرض الكل")}
               </button>
@@ -512,8 +453,7 @@ export function Explorer({
           )}
           {limit < results.length && (
             <button className="cp-btn cp-more" onClick={() => more(limit + 12)}>
-              {t("Show more", "Voir plus", "عرض المزيد")} · {limit} /{" "}
-              {results.length}
+              {t("Show more", "Voir plus", "عرض المزيد")} · {limit} / {results.length}
             </button>
           )}
         </div>
@@ -534,9 +474,7 @@ export function Explorer({
               more(Math.max(limit, results.indexOf(c) + 1));
               setTimeout(() => {
                 if (innerWidth > 960)
-                  document
-                    .getElementById("cp-" + c.slug)
-                    ?.scrollIntoView({ block: "nearest" });
+                  document.getElementById("cp-" + c.slug)?.scrollIntoView({ block: "nearest" });
               }, 70);
             }}
           />

@@ -1,5 +1,5 @@
 import { connectToDatabase } from "@/lib/db";
-import { withMemoryCache } from "@/lib/simple-cache";
+
 import { serializeDocument } from "@/lib/utils";
 import TravelPost from "@/models/TravelPost";
 
@@ -9,6 +9,7 @@ type TravelPostFilters = {
   date?: string;
   gender?: string;
   userId?: string;
+  view?: string;
   limit?: number;
   page?: number;
   pageSize?: number;
@@ -43,6 +44,13 @@ function buildTravelPostQuery(filters: TravelPostFilters = {}) {
     query.gender = filters.gender;
   }
 
+  if (filters.userId && filters.view === "mine") query.userId = filters.userId;
+  if (filters.userId && filters.view === "requests")
+    query.$or = [
+      { "pending.id": filters.userId },
+      { accepted: filters.userId },
+      { declined: filters.userId },
+    ];
   return query;
 }
 
@@ -50,14 +58,43 @@ function normalizeTravelPosts(posts: any[], filters: TravelPostFilters) {
   return serializeDocument(
     posts.map((post: any) => ({
       ...post,
+      interestedUserIds: undefined,
+      accepted: undefined,
+      declined: undefined,
+      pending: undefined,
+      phoneNumber:
+        filters.userId &&
+        (String(post.userId?._id) === filters.userId || post.accepted?.includes(filters.userId))
+          ? post.phoneNumber
+          : "",
+      trip: {
+        seats: post.seats,
+        left: (post.seats || 0) - (post.accepted?.length || 0),
+        duration: post.duration,
+        budget: post.budget,
+        transport: post.transport,
+        kind: post.tripType,
+        owner: !!filters.userId && String(post.userId?._id) === filters.userId,
+        requests: filters.userId && String(post.userId?._id) === filters.userId ? post.pending || [] : [],
+        state: post.accepted?.includes(filters.userId)
+          ? "accepted"
+          : post.declined?.includes(filters.userId)
+            ? "declined"
+            : post.pending?.some((r: any) => r.id === filters.userId)
+              ? "pending"
+              : "",
+      },
       interestedCount: Array.isArray(post.interestedUserIds) ? post.interestedUserIds.length : 0,
       profileCompleteness: getTravelPostProfileCompleteness(post),
-      hasVerifiedAccount: Boolean(post.userId?.sellerVerificationStatus === "verified" || post.userId?.verified),
+      hasVerifiedAccount: Boolean(
+        post.userId?.sellerVerificationStatus === "verified" || post.userId?.verified,
+      ),
       hasPhoneContact: Boolean(String(post.phoneNumber || "").trim()),
       isInterested: filters.userId
-        ? Array.isArray(post.interestedUserIds) && post.interestedUserIds.some((id: any) => String(id) === filters.userId)
-        : false
-    }))
+        ? Array.isArray(post.interestedUserIds) &&
+          post.interestedUserIds.some((id: any) => String(id) === filters.userId)
+        : false,
+    })),
   );
 }
 
@@ -69,7 +106,7 @@ function getTravelPostProfileCompleteness(post: any) {
     Boolean(String(post.phoneNumber || "").trim()),
     Boolean(String(post.description || "").trim() && String(post.description || "").trim().length >= 20),
     Boolean(String(post.profileImage || "").trim()),
-    Boolean(String(post.coverImage || "").trim())
+    Boolean(String(post.coverImage || "").trim()),
   ];
 
   const completed = checklist.filter(Boolean).length;
@@ -80,8 +117,10 @@ export async function getTravelPosts(filters: TravelPostFilters = {}) {
   await connectToDatabase();
   const query = buildTravelPostQuery(filters);
   const postsQuery = TravelPost.find(query)
-    .select("destination city date description phoneNumber gender profileImage coverImage interestedUserIds userId createdAt")
-    .populate("userId", "name email avatar sellerVerificationStatus verified")
+    .select(
+      "seats duration budget transport tripType pending accepted declined destination city date description phoneNumber gender profileImage coverImage interestedUserIds userId createdAt",
+    )
+    .populate("userId", "name avatar sellerVerificationStatus verified")
     .sort({ createdAt: -1 });
 
   if (typeof filters.limit === "number" && filters.limit > 0) {
@@ -102,13 +141,15 @@ export async function getTravelPostsPage(filters: TravelPostFilters = {}) {
   const loadPage = async () => {
     const [posts, total] = await Promise.all([
       TravelPost.find(query)
-        .select("destination city date description phoneNumber gender profileImage coverImage interestedUserIds userId createdAt")
-        .populate("userId", "name email avatar sellerVerificationStatus verified")
+        .select(
+          "seats duration budget transport tripType pending accepted declined destination city date description phoneNumber gender profileImage coverImage interestedUserIds userId createdAt",
+        )
+        .populate("userId", "name avatar sellerVerificationStatus verified")
         .sort({ createdAt: -1 })
         .skip((page - 1) * pageSize)
         .limit(pageSize)
         .lean(),
-      TravelPost.countDocuments(query)
+      TravelPost.countDocuments(query),
     ]);
 
     return {
@@ -119,15 +160,10 @@ export async function getTravelPostsPage(filters: TravelPostFilters = {}) {
         total,
         totalPages: Math.max(1, Math.ceil(total / pageSize)),
         hasNextPage: page * pageSize < total,
-        hasPreviousPage: page > 1
-      }
+        hasPreviousPage: page > 1,
+      },
     };
   };
 
-  if (filters.userId) {
-    return loadPage();
-  }
-
-  const cacheKey = `travel-posts:${JSON.stringify({ ...query, page, pageSize })}`;
-  return withMemoryCache(cacheKey, 30_000, loadPage);
+  return loadPage();
 }

@@ -9,10 +9,7 @@ import { uploadImage } from "@/lib/image-upload";
 export async function processImages(files: File[]) {
   if (
     files.length > 8 ||
-    files.some(
-      (f) =>
-        !/^image\/(jpeg|png|webp|avif)$/i.test(f.type) || f.size > 12000000,
-    )
+    files.some((f) => !/^image\/(jpeg|png|webp|avif)$/i.test(f.type) || f.size > 12000000)
   )
     throw new Error("Image");
   return Promise.all((await compressImagesIfPossible(files)).map(uploadImage));
@@ -47,9 +44,7 @@ export function CampingForm({
     set(true);
     notice("");
     try {
-      const photos = await processImages(
-        (f.getAll("photos") as File[]).filter((x) => x.size),
-      );
+      const photos = await processImages((f.getAll("photos") as File[]).filter((x) => x.size));
       const r = await fetch("/api/camping/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -62,6 +57,15 @@ export function CampingForm({
           consent: f.has("consent"),
         }),
       });
+      if (r.status === 401) {
+        window.location.assign(
+          "/login?lang=" +
+            lang +
+            "&callbackUrl=" +
+            encodeURIComponent(window.location.pathname + window.location.search),
+        );
+        return;
+      }
       if (!r.ok) throw Error();
       success(true);
     } catch {
@@ -77,20 +81,12 @@ export function CampingForm({
     }
   }
   function locate() {
-    const error = () =>
-      notice(
-        t(
-          "Enter a location instead.",
-          "Saisissez le lieu.",
-          "أدخل الموقع يدويا.",
-        ),
-      );
+    const error = () => notice(t("Enter a location instead.", "Saisissez le lieu.", "أدخل الموقع يدويا."));
     if (!navigator.geolocation) return error();
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (location.current)
-          location.current.value =
-            coords.latitude.toFixed(6) + ", " + coords.longitude.toFixed(6);
+          location.current.value = coords.latitude.toFixed(6) + ", " + coords.longitude.toFixed(6);
         notice("");
       },
       error,
@@ -101,7 +97,23 @@ export function CampingForm({
     <>
       <button
         className={"cp-btn " + (partner ? "orange" : "light")}
-        onClick={() => dialog.current?.showModal()}
+        onClick={async () => {
+          if (!report) {
+            const s = await fetch("/api/auth/session")
+              .then((r) => r.json())
+              .catch(() => null);
+            if (!s?.user) {
+              window.location.assign(
+                "/login?lang=" +
+                  lang +
+                  "&callbackUrl=" +
+                  encodeURIComponent(window.location.pathname + window.location.search),
+              );
+              return;
+            }
+          }
+          dialog.current?.showModal();
+        }}
       >
         {title}
         {partner && <ArrowRight size={17} />}
@@ -109,10 +121,7 @@ export function CampingForm({
       <dialog className="cp-dialog" ref={dialog} aria-label={title}>
         <div className="cp-between">
           <h2>{title}</h2>
-          <button
-            aria-label={t("Close", "Fermer", "إغلاق")}
-            onClick={() => dialog.current?.close()}
-          >
+          <button aria-label={t("Close", "Fermer", "إغلاق")} onClick={() => dialog.current?.close()}>
             <X />
           </button>
         </div>
@@ -131,40 +140,19 @@ export function CampingForm({
                 <div className="cp-fields">
                   <label>
                     {t("Full name", "Nom complet", "الاسم الكامل")}
-                    <input
-                      name="name"
-                      required
-                      autoComplete="name"
-                      maxLength={120}
-                    />
+                    <input name="name" required autoComplete="name" maxLength={120} />
                   </label>
                   <label>
                     {t("Business name", "Établissement", "اسم المخيم")}
-                    <input
-                      required
-                      name="business"
-                      defaultValue={business}
-                      maxLength={150}
-                    />
+                    <input required name="business" defaultValue={business} maxLength={150} />
                   </label>
                   <label>
                     {t("Business phone", "Tél. professionnel", "الهاتف المهني")}
-                    <input
-                      type="tel"
-                      name="phone"
-                      placeholder="+212"
-                      required
-                      maxLength={24}
-                    />
+                    <input type="tel" name="phone" placeholder="+212" required maxLength={24} />
                   </label>
                   <label>
                     WhatsApp
-                    <input
-                      type="tel"
-                      name="whatsapp"
-                      placeholder="+212"
-                      maxLength={24}
-                    />
+                    <input type="tel" name="whatsapp" placeholder="+212" maxLength={24} />
                   </label>
                 </div>
                 <label>
@@ -177,12 +165,7 @@ export function CampingForm({
                     "Adresse ou position du camping",
                     "عنوان المخيم أو موقعه",
                   )}
-                  <input
-                    name="location"
-                    ref={location}
-                    required
-                    maxLength={260}
-                  />
+                  <input name="location" ref={location} required maxLength={260} />
                 </label>
                 <button className="cp-btn light" type="button" onClick={locate}>
                   <LocateFixed size={16} />
@@ -190,12 +173,7 @@ export function CampingForm({
                 </button>
                 <div className="cp-fields">
                   <label>
-                    {t(
-                      "Prices and units",
-                      "Tarifs et unités",
-                      "الأثمنة والوحدات",
-                    )}{" "}
-                    · MAD
+                    {t("Prices and units", "Tarifs et unités", "الأثمنة والوحدات")} · MAD
                     <input name="prices" maxLength={280} />
                   </label>
                   <label>
@@ -229,12 +207,7 @@ export function CampingForm({
             </label>
             <label>
               {t("Photos", "Photos", "الصور")} · 8 max · 12 MB
-              <input
-                name="photos"
-                type="file"
-                multiple
-                accept="image/jpeg,image/png,image/webp,image/avif"
-              />
+              <input name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" />
             </label>
             <label className="cp-check">
               <input type="checkbox" required name="consent" />
@@ -246,13 +219,7 @@ export function CampingForm({
             </label>
             {msg && <p role="alert">{msg}</p>}
             <button disabled={busy} className="cp-btn">
-              {busy
-                ? "…"
-                : t(
-                    "Submit for review",
-                    "Soumettre pour examen",
-                    "إرسال للمراجعة",
-                  )}
+              {busy ? "…" : t("Submit for review", "Soumettre pour examen", "إرسال للمراجعة")}
             </button>
           </form>
         )}

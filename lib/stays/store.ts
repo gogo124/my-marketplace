@@ -16,20 +16,45 @@ import {
   type Workspace,
 } from "./domain";
 
-export type Actor = { id: string; admin: boolean; partner: boolean; email: string; name: string };
+export type Actor = {
+  id: string;
+  admin: boolean;
+  partner: boolean;
+  campOnly?: boolean;
+  email: string;
+  name: string;
+};
 export async function activeUser(userId: string): Promise<Actor> {
   check(/^[a-f\d]{24}$/i.test(userId), "login", 401);
   await connectToDatabase();
   const user = await User.findById(userId).select("role accountStatus email name stayPartnerStatus").lean();
   check(user && user.accountStatus !== "disabled", "login", 401);
   // Existing hosts must retain access to reservations created before the approval workflow.
-  const partner = user.role === "admin" || user.stayPartnerStatus === "approved" ||
+  const partner =
+    user.role === "admin" ||
+    user.stayPartnerStatus === "approved" ||
     (user.stayPartnerStatus !== "rejected" && !!(await mongooseStayOwner(userId)));
-  return { id: userId, admin: user.role === "admin", partner, email: user.email, name: user.name };
+  const camp =
+    !partner &&
+    !!(await (
+      await connectToDatabase()
+    ).connection
+      .db!.collection("camping_requests")
+      .findOne({ account: userId, status: "approved", kind: { $ne: "report" } }, { projection: { _id: 1 } }));
+  return {
+    id: userId,
+    admin: user.role === "admin",
+    partner: partner || camp,
+    campOnly: camp,
+    email: user.email,
+    name: user.name,
+  };
 }
 async function mongooseStayOwner(userId: string) {
   const mongoose = await connectToDatabase();
-  return mongoose.connection.db!.collection("mt_stays").findOne({ owner: userId }, { projection: { _id: 1 } });
+  return mongoose.connection
+    .db!.collection("mt_stays")
+    .findOne({ owner: userId, campSlug: { $exists: false } }, { projection: { _id: 1 } });
 }
 export async function db() {
   const mongoose = await connectToDatabase();

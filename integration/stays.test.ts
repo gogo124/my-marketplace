@@ -126,6 +126,21 @@ test("Transactional booking lifecycle, isolation, host moderation and reviews", 
   );
   const [host, a, b, admin] = await Promise.all(people.slice(0, 4).map((x) => activeUser(String(x._id))));
   await assert.rejects(activeUser(String(people[4]._id)), /login/);
+  // Only the account on the approved request can attach inventory to this campsite.
+  const campOwner=await User.create({name:"Camping",email:"camp@example.invalid",role:"user",accountStatus:"active"});
+  const ownerId=String(campOwner._id);
+  const database=mongoose.connection.db!;
+  await database.collection("camping_requests").insertOne({id:"approved-camp",kind:"claim",account:ownerId,slug:"fixture",status:"approved"});
+  await database.collection("camping_sites").insertOne({slug:"fixture",partnerId:"approved-camp",status:"published"});
+  const camper=await activeUser(ownerId);
+  assert.equal(camper.campOnly,true);
+  const inventory={action:"save",campSlug:"fixture",stay:{...sample,kind:"camp"}};
+  await assert.rejects(execute(a,inventory),/denied/);
+  await assert.rejects(execute(camper,{...inventory,campSlug:"another"}),/denied/);
+  await assert.rejects(execute(camper,{...inventory,stay:sample}),/denied/);
+  await execute(camper,inventory);
+  await assert.rejects(execute(camper,inventory),/stale/);
+  assert.equal((await activeUser(ownerId)).campOnly,true);
   await assert.rejects(execute(host, { action: "save", stay: sample }), /denied/);
   await User.updateOne({ _id: host.id }, { $set: { stayPartnerStatus: "approved" } });
   host.partner = true;

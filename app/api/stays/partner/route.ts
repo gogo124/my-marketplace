@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const id = (await getAuthSession())?.user?.id;
     check(id, "login", 401);
     const actor = await activeUser(id);
-    check(!actor.partner, "denied", 403);
+    check(!actor.partner||actor.campOnly, "denied", 403);
     check(checkRateLimit({ key: "stay-partner:" + id, limit: 5, windowMs: 3600000 }).allowed, "rateLimit", 429);
     const raw = await request.text();
     check(raw.length < 5000);

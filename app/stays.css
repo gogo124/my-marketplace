@@ -1233,3 +1233,6 @@ body:has(.st-nav) footer {
     flex-shrink: 0;
   }
 }
+.st-nav .st-nav-drop {max-height:calc(100dvh - 100px); overflow-y:auto;overscroll-behavior:contain}
+.st-nav nav {gap:19px}
+@media(max-width:1150px){.st-nav nav{display:none}}

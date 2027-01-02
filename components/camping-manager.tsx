@@ -1,12 +1,6 @@
 "use client";
 import Image from "next/image";
-import {
-  useState,
-  useEffect,
-  useMemo,
-  useCallback,
-  type FormEvent,
-} from "react";
+import { useState, useEffect, useMemo, useCallback, type FormEvent } from "react";
 import {
   options,
   translate,
@@ -67,10 +61,7 @@ async function read(file: File) {
     return {
       ...row,
       ...Object.fromEntries(
-        ["features", "photos", "rates", "aliases"].map((k) => [
-          k,
-          JSON.parse(row[k] || "[]"),
-        ]),
+        ["features", "photos", "rates", "aliases"].map((k) => [k, JSON.parse(row[k] || "[]")]),
       ),
     };
   });
@@ -103,11 +94,7 @@ function Editor({
     source: t("Public source URL", "Source publique", "رابط المصدر"),
     phone: t("Business phone", "Téléphone professionnel", "الهاتف المهني"),
     whatsapp: "WhatsApp",
-    phoneSource: t(
-      "Contact evidence URL",
-      "Justificatif du contact",
-      "رابط إثبات الرقم",
-    ),
+    phoneSource: t("Contact evidence URL", "Justificatif du contact", "رابط إثبات الرقم"),
     email: "Email",
     website: "Site web",
     instagram: "Instagram",
@@ -124,12 +111,10 @@ function Editor({
       const form = new FormData(e.currentTarget),
         files = (form.getAll("files") as File[]).filter((f) => f.size);
       const data = Object.fromEntries(form);
-      if ((data.whatsapp && !wa) || (data.phone && !verified && data.whatsapp))
-        throw Error("WhatsApp");
+      if ((data.whatsapp && !wa) || (data.phone && !verified && data.whatsapp)) throw Error("WhatsApp");
       if (
         files.length &&
-        (!(data.credit && data.rights && data.photoSource) ||
-          files.length + photos.length > 14)
+        (!(data.credit && data.rights && data.photoSource) || files.length + photos.length > 14)
       )
         throw Error("©");
       const urls = files.length ? await processImages(files) : [];
@@ -174,15 +159,9 @@ function Editor({
         <label>
           {t("Status", "Statut", "الحالة")}
           <select name="status" defaultValue={c.status || "draft"}>
-            <option value="draft">
-              {t("Unpublished", "Brouillon", "مسودة")}
-            </option>
-            <option value="published">
-              {t("Published", "Publié", "منشور")}
-            </option>
-            <option value="archived">
-              {t("Archived", "Archivé", "مؤرشف")}
-            </option>
+            <option value="draft">{t("Unpublished", "Brouillon", "مسودة")}</option>
+            <option value="published">{t("Published", "Publié", "منشور")}</option>
+            <option value="archived">{t("Archived", "Archivé", "مؤرشف")}</option>
           </select>
         </label>
         <label>
@@ -216,22 +195,13 @@ function Editor({
               name={k}
               defaultValue={String(c[k as keyof Camp] || "")}
               type={
-                [
-                  "source",
-                  "phoneSource",
-                  "facebook",
-                  "website",
-                  "instagram",
-                ].includes(k)
+                ["source", "phoneSource", "facebook", "website", "instagram"].includes(k)
                   ? "url"
                   : k === "email"
                     ? "email"
                     : "text"
               }
-              required={
-                ["name", "city", "source"].includes(k) ||
-                (k === "phoneSource" && verified)
-              }
+              required={["name", "city", "source"].includes(k) || (k === "phoneSource" && verified)}
               onChange={() => {
                 if (k === "phone" || k === "phoneSource") {
                   verify(false);
@@ -250,46 +220,28 @@ function Editor({
             [
               cross,
               check,
-              t(
-                "Identity and location checked",
-                "Identité et lieu vérifiés",
-                "تم التحقق من الهوية والموقع",
-              ),
+              t("Identity and location checked", "Identité et lieu vérifiés", "تم التحقق من الهوية والموقع"),
             ],
             [
               verified,
               verify,
-              t(
-                "Public business number confirmed",
-                "Numéro professionnel confirmé",
-                "رقم مهني مؤكد",
-              ),
+              t("Public business number confirmed", "Numéro professionnel confirmé", "رقم مهني مؤكد"),
             ],
-            [
-              wa,
-              confirm,
-              t("WhatsApp confirmed", "WhatsApp confirmé", "واتساب مؤكد"),
-            ],
+            [wa, confirm, t("WhatsApp confirmed", "WhatsApp confirmé", "واتساب مؤكد")],
           ] as const
         ).map(([v, fn, title]) => (
           <label className="cp-check" key={title}>
-            <input
-              type="checkbox"
-              checked={v}
-              onChange={(e) => fn(e.target.checked)}
-            />
+            <input type="checkbox" checked={v} onChange={(e) => fn(e.target.checked)} />
             {title}
           </label>
         ))}
       </div>
-      {(["description", "descriptionFr", "descriptionAr"] as const).map(
-        (k, i) => (
-          <label key={k}>
-            {["Description · EN", "Description · FR", "الوصف بالعربية"][i]}
-            <textarea name={k} defaultValue={c[k]} />
-          </label>
-        ),
-      )}
+      {(["description", "descriptionFr", "descriptionAr"] as const).map((k, i) => (
+        <label key={k}>
+          {["Description · EN", "Description · FR", "الوصف بالعربية"][i]}
+          <textarea name={k} defaultValue={c[k]} />
+        </label>
+      ))}
       <div className="cp-row">
         {Object.entries(options(lang)).map(([k, title]) => (
           <label className="cp-check" key={k}>
@@ -303,9 +255,7 @@ function Editor({
           </label>
         ))}
       </div>
-      <h3>
-        {t("Confirmed prices", "Tarifs confirmés", "الأثمنة المؤكدة")} · MAD
-      </h3>
+      <h3>{t("Confirmed prices", "Tarifs confirmés", "الأثمنة المؤكدة")} · MAD</h3>
       {prices.map((r, i) => {
         function update(obj: Partial<Rate>) {
           setRates(prices.map((p, j) => (i === j ? { ...p, ...obj } : p)));
@@ -344,10 +294,7 @@ function Editor({
               value={r.note || ""}
               onChange={(e) => update({ note: e.target.value })}
             />
-            <button
-              type="button"
-              onClick={() => setRates(prices.filter((_, j) => j !== i))}
-            >
+            <button type="button" onClick={() => setRates(prices.filter((_, j) => j !== i))}>
               − MAD
             </button>
           </div>
@@ -356,9 +303,7 @@ function Editor({
       <button
         type="button"
         className="cp-chip"
-        onClick={() =>
-          setRates([...prices, { amount: 0, unit: "night", source: "" }])
-        }
+        onClick={() => setRates([...prices, { amount: 0, unit: "night", source: "" }])}
       >
         + MAD
       </button>
@@ -366,17 +311,8 @@ function Editor({
       <div className="cp-row">
         {photos.map((p) => (
           <div key={p.url}>
-            <Image
-              width={110}
-              height={82}
-              unoptimized={p.url.startsWith("/")}
-              alt={p.author}
-              src={p.url}
-            />
-            <button
-              type="button"
-              onClick={() => setPhotos(photos.filter((x) => x !== p))}
-            >
+            <Image width={110} height={82} unoptimized={p.url.startsWith("/")} alt={p.author} src={p.url} />
+            <button type="button" onClick={() => setPhotos(photos.filter((x) => x !== p))}>
               {t("Remove", "Retirer", "إزالة")}
             </button>
           </div>
@@ -385,12 +321,7 @@ function Editor({
       <div className="cp-fields">
         <label>
           {t("Add photos", "Ajouter des photos", "إضافة صور")}
-          <input
-            name="files"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            multiple
-          />
+          <input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple />
         </label>
         <label>
           ©<input name="credit" />
@@ -431,59 +362,24 @@ export function CampingManager({ lang }: Props) {
   const places = useMemo(() => data?.places || [], [data]),
     requests = data?.requests || [];
   const dupes = useMemo(
-    () =>
-      new Set(
-        places
-          .filter((c) => places.some((o) => o !== c && duplicate(c, o)))
-          .map((p) => p.slug),
-      ),
+    () => new Set(places.filter((c) => places.some((o) => o !== c && duplicate(c, o))).map((p) => p.slug)),
     [places],
   );
   const stats: [string, string, (c: Camp) => boolean][] = [
     ["", t("Total", "Total", "المجموع"), () => true],
     ["photos", t("With photos", "Illustrés", "بصور"), (c) => !!c.photos.length],
-    [
-      "noPhotos",
-      t("Missing photos", "Sans photos", "دون صور"),
-      (c) => !c.photos.length,
-    ],
+    ["noPhotos", t("Missing photos", "Sans photos", "دون صور"), (c) => !c.photos.length],
     ["phones", t("With number", "Avec numéro", "برقم"), (c) => !!c.phone],
     ["noPhone", t("Missing number", "Sans numéro", "دون رقم"), (c) => !c.phone],
     ["verified", t("Verified", "Vérifiés", "موثّق"), (c) => c.verified],
-    [
-      "unchecked",
-      t("Unverified", "À vérifier", "غير موثّق"),
-      (c) => !c.verified,
-    ],
-    [
-      "rates",
-      t("Missing prices", "Sans tarif", "دون ثمن"),
-      (c) => !c.rates.length,
-    ],
-    [
-      "duplicate",
-      t("Duplicates", "Doublons", "مكرر"),
-      (c) => dupes.has(c.slug),
-    ],
-    [
-      "archived",
-      t("Archived", "Archivés", "مؤرشف"),
-      (c) => c.status === "archived",
-    ],
-    [
-      "draft",
-      t("Unpublished", "Brouillons", "مسودة"),
-      (c) => c.status === "draft",
-    ],
-    [
-      "published",
-      t("Published", "Publiés", "منشور"),
-      (c) => c.status === "published",
-    ],
+    ["unchecked", t("Unverified", "À vérifier", "غير موثّق"), (c) => !c.verified],
+    ["rates", t("Missing prices", "Sans tarif", "دون ثمن"), (c) => !c.rates.length],
+    ["duplicate", t("Duplicates", "Doublons", "مكرر"), (c) => dupes.has(c.slug)],
+    ["archived", t("Archived", "Archivés", "مؤرشف"), (c) => c.status === "archived"],
+    ["draft", t("Unpublished", "Brouillons", "مسودة"), (c) => c.status === "draft"],
+    ["published", t("Published", "Publiés", "منشور"), (c) => c.status === "published"],
   ];
-  const pending = requests.filter(
-    (r) => r.kind !== "report" && r.status === "pending",
-  ).length;
+  const pending = requests.filter((r) => r.kind !== "report" && r.status === "pending").length;
   const visible = places.filter(
     (c) =>
       (!region || +region === c.region) &&
@@ -506,10 +402,7 @@ export function CampingManager({ lang }: Props) {
               }
             : { cache: "no-store" },
         );
-        if (!r.ok)
-          throw Error(
-            (await r.json().catch(() => ({}))).error || String(r.status),
-          );
+        if (!r.ok) throw Error((await r.json().catch(() => ({}))).error || String(r.status));
         set(await r.json());
         if (payload) notice(t("Saved", "Enregistré", "تم الحفظ"));
         return true;
@@ -535,14 +428,7 @@ export function CampingManager({ lang }: Props) {
   }, [load]);
   const tabs = [
     t("Campsites", "Campings", "المخيمات"),
-    t(
-      "Applications & reports",
-      "Demandes et signalements",
-      "الطلبات والبلاغات",
-    ) +
-      " (" +
-      pending +
-      ")",
+    t("Applications & reports", "Demandes et signalements", "الطلبات والبلاغات") + " (" + pending + ")",
     t("Import & sync", "Import et synchro", "الاستيراد والمزامنة"),
   ];
   function editSite(c: Partial<Camp>) {
@@ -559,19 +445,12 @@ export function CampingManager({ lang }: Props) {
       )}
       {busy && <progress />}
       {edit ? (
-        <Editor
-          {...{ lang, c: edit, close: () => open(undefined), post: load }}
-        />
+        <Editor {...{ lang, c: edit, close: () => open(undefined), post: load }} />
       ) : (
         <>
           <div className="cp-row">
             {tabs.map((v, i) => (
-              <button
-                className="cp-chip"
-                aria-pressed={i === tab}
-                key={v}
-                onClick={() => view(i)}
-              >
+              <button className="cp-chip" aria-pressed={i === tab} key={v} onClick={() => view(i)}>
                 {v}
               </button>
             ))}
@@ -594,11 +473,7 @@ export function CampingManager({ lang }: Props) {
                 ))}
                 <button onClick={() => view(1)}>
                   <strong>{pending}</strong>
-                  {t(
-                    "Pending partners",
-                    "Partenaires en attente",
-                    "طلبات شراكة معلقة",
-                  )}
+                  {t("Pending partners", "Partenaires en attente", "طلبات شراكة معلقة")}
                 </button>
               </div>
               <div className="cp-fields">
@@ -608,14 +483,8 @@ export function CampingManager({ lang }: Props) {
                   value={q}
                   onChange={(e) => search(e.target.value)}
                 />
-                <select
-                  aria-label="Region"
-                  value={region}
-                  onChange={(e) => area(e.target.value)}
-                >
-                  <option value="">
-                    {t("All regions", "Toutes les régions", "كل الجهات")}
-                  </option>
+                <select aria-label="Region" value={region} onChange={(e) => area(e.target.value)}>
+                  <option value="">{t("All regions", "Toutes les régions", "كل الجهات")}</option>
                   {regions.map((r, i) => (
                     <option value={i + 1} key={i}>
                       {regionName(i + 1, lang)}
@@ -643,8 +512,7 @@ export function CampingManager({ lang }: Props) {
                   <div>
                     <h3 dir="auto">{c.name}</h3>
                     <p>
-                      {c.city} · {c.status} {c.verified ? "✓" : ""} ·{" "}
-                      {c.updatedAt.slice(0, 10)} ·{" "}
+                      {c.city} · {c.status} {c.verified ? "✓" : ""} · {c.updatedAt.slice(0, 10)} ·{" "}
                       {c.phoneVerified ? c.phone : "—"} · {c.photos.length} 📷
                     </p>
                   </div>
@@ -653,10 +521,7 @@ export function CampingManager({ lang }: Props) {
                       {t("Edit", "Modifier", "تعديل")}
                     </button>
                     {c.status === "published" && (
-                      <a
-                        className="cp-chip"
-                        href={withLocale("/camping/" + c.slug, lang)}
-                      >
+                      <a className="cp-chip" href={withLocale("/camping/" + c.slug, lang)}>
                         {t("View", "Voir", "عرض")} ↗
                       </a>
                     )}
@@ -665,8 +530,7 @@ export function CampingManager({ lang }: Props) {
                       className="cp-chip"
                       onClick={() =>
                         load({
-                          action:
-                            c.status === "archived" ? "restore" : "archive",
+                          action: c.status === "archived" ? "restore" : "archive",
                           slug: c.slug,
                         })
                       }
@@ -694,27 +558,16 @@ export function CampingManager({ lang }: Props) {
                   "تسجل الموافقة قرار المراجعة فقط دون تفعيل حساب أو حجز أو أداء.",
                 )}
               </p>
-              {!requests.length && (
-                <p>{t("No requests", "Aucune demande", "لا توجد طلبات")}</p>
-              )}
+              {!requests.length && <p>{t("No requests", "Aucune demande", "لا توجد طلبات")}</p>}
               {requests.map((r) => (
-                <RequestReview
-                  key={r.id}
-                  {...{ r, lang, places, busy, load }}
-                />
+                <RequestReview key={r.id} {...{ r, lang, places, busy, load }} />
               ))}
             </>
           )}
           {data && tab === 2 && (
             <>
               <div className="cp-panel">
-                <h2>
-                  {t(
-                    "Import drafts",
-                    "Importer des brouillons",
-                    "استيراد مسودات",
-                  )}
-                </h2>
+                <h2>{t("Import drafts", "Importer des brouillons", "استيراد مسودات")}</h2>
                 <p>
                   {t(
                     "Use the exported format. Existing records are preserved. Required fields",
@@ -728,9 +581,7 @@ export function CampingManager({ lang }: Props) {
                   onSubmit={async (e) => {
                     e.preventDefault();
                     try {
-                      const file = new FormData(e.currentTarget).get(
-                        "file",
-                      ) as File;
+                      const file = new FormData(e.currentTarget).get("file") as File;
                       if (file.size > 3500000) throw Error("3.5 MB");
                       const rows = await read(file);
                       if (!Array.isArray(rows)) throw Error("JSON");
@@ -746,11 +597,7 @@ export function CampingManager({ lang }: Props) {
                   </button>
                 </form>
               </div>
-              <button
-                className="cp-btn"
-                disabled={busy}
-                onClick={() => load({ action: "sync" })}
-              >
+              <button className="cp-btn" disabled={busy} onClick={() => load({ action: "sync" })}>
                 {t(
                   "Sync reviewed OSM snapshot",
                   "Synchroniser l’extrait OSM révisé",
@@ -768,13 +615,7 @@ export function CampingManager({ lang }: Props) {
                       "Ajouts / mises à jour / ignorés / erreurs",
                       "جديد / محدث / متجاوز / أخطاء",
                     )}{" "}
-                    ·{" "}
-                    {[
-                      log.added,
-                      log.updated,
-                      log.skipped,
-                      log.errors.length,
-                    ].join(" / ")}
+                    · {[log.added, log.updated, log.skipped, log.errors.length].join(" / ")}
                   </span>
                   {log.errors.map((e, i) => (
                     <p key={i}>{e}</p>
@@ -808,6 +649,11 @@ function RequestReview({
         {r.kind} · {r.status} · {r.createdAt.slice(0, 10)}
       </strong>
       <h3>{r.business || r.slug}</h3>
+      {r.accountEmail && (
+        <p>
+          <strong>{t("Account", "Compte", "الحساب")}</strong> · {r.accountEmail}
+        </p>
+      )}
       <div>
         {[
           r.slug,
@@ -827,31 +673,56 @@ function RequestReview({
       <div className="cp-row">
         {r.photos.map((url, i) => (
           <a key={url} target="_blank" rel="noreferrer" href={url}>
-            <Image
-              width={130}
-              height={97}
-              src={url}
-              alt={r.business + " " + (i + 1)}
-            />
+            <Image width={130} height={97} src={url} alt={r.business + " " + (i + 1)} />
           </a>
         ))}
       </div>
+      {r.status === "approved" && !r.account && !r.slug && r.kind !== "report" && (
+        <select aria-label="Campsite" value={slug} onChange={(e) => pick(e.target.value)}>
+          <option value="">{t("Choose campsite", "Choisir le camping", "اختر المخيم")}</option>
+          {places
+            .filter((x) => !x.partnerId)
+            .map((x) => (
+              <option value={x.slug} key={x.slug}>
+                {x.name} · {x.city}
+              </option>
+            ))}
+        </select>
+      )}
+      {r.status === "approved" && !r.account && r.kind !== "report" && (
+        <button
+          className="cp-btn"
+          disabled={busy}
+          onClick={() => {
+            if (
+              confirm(
+                t(
+                  "Confirm the owner of this email before linking",
+                  "Confirmez le propriétaire de cet e-mail",
+                  "تأكد من صاحب البريد قبل الربط",
+                ),
+              )
+            )
+              load({ action: "assign", id: r.id, slug });
+          }}
+        >
+          {t("Link account", "Associer le compte", "ربط الحساب")}
+        </button>
+      )}
       {r.status === "pending" && (
         <>
           {r.kind === "partner" && (
-            <select
-              value={slug}
-              onChange={(e) => pick(e.target.value)}
-              aria-label="Campsite"
-            >
+            <select value={slug} onChange={(e) => pick(e.target.value)} aria-label="Campsite">
               <option value="">
-                {t("No linked campsite", "Aucun camping lié", "دون مخيم مرتبط")}
+                {t("Select a campsite first", "Choisir un camping", "اختر المخيم أولا")}
               </option>
-              {places.map((p) => (
-                <option value={p.slug} key={p.slug}>
-                  {p.name} · {p.city}
-                </option>
-              ))}
+              {places
+                .filter((p) => !p.partnerId)
+                .map((p) => (
+                  <option value={p.slug} key={p.slug}>
+                    {p.name} · {p.city}
+                  </option>
+                ))}
             </select>
           )}
           <div className="cp-row">
@@ -859,14 +730,10 @@ function RequestReview({
               <button
                 key={status}
                 className="cp-btn"
-                disabled={busy}
-                onClick={() =>
-                  load({ action: "review", id: r.id, status, slug })
-                }
+                disabled={busy || (status === "approved" && r.kind !== "report" && !slug)}
+                onClick={() => load({ action: "review", id: r.id, status, slug })}
               >
-                {status === "approved"
-                  ? t("Approve", "Approuver", "قبول")
-                  : t("Reject", "Refuser", "رفض")}
+                {status === "approved" ? t("Approve", "Approuver", "قبول") : t("Reject", "Refuser", "رفض")}
               </button>
             ))}
           </div>

@@ -24,8 +24,7 @@ export class Invalid extends Error {}
 const ensure = (valid: unknown, field: string) => {
   if (!valid) throw new Invalid(field);
 };
-const str = (v: unknown, max = 300) =>
-  typeof v === "string" ? v.trim().slice(0, max) : "";
+const str = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const yes = (v: unknown) => v === true || v === "true";
 function url(value: unknown, req = false) {
   const s = str(value, 1500);
@@ -37,10 +36,7 @@ function url(value: unknown, req = false) {
     throw new Invalid("URL");
   }
   ensure(
-    ["http:", "https:"].includes(u.protocol) &&
-      !u.username &&
-      !u.password &&
-      u.hostname.includes("."),
+    ["http:", "https:"].includes(u.protocol) && !u.username && !u.password && u.hostname.includes("."),
     "URL",
   );
   return s;
@@ -48,11 +44,7 @@ function url(value: unknown, req = false) {
 const list = (v: unknown) => (Array.isArray(v) ? v : []);
 function features(v: unknown) {
   return [
-    ...new Set(
-      list(v).filter(
-        (x) => typeof x === "string" && Object.hasOwn(options("en"), x),
-      ),
-    ),
+    ...new Set(list(v).filter((x) => typeof x === "string" && Object.hasOwn(options("en"), x))),
   ] as Camp["features"];
 }
 function email(v: unknown) {
@@ -131,17 +123,9 @@ export function validateSite(v: Record<string, unknown>, before?: Camp): Camp {
     region = Number(v.region),
     lat = Number(v.lat),
     lng = Number(v.lng);
+  ensure(name && city && Number.isInteger(region) && region >= 1 && region <= 12, "Name / city / region");
   ensure(
-    name && city && Number.isInteger(region) && region >= 1 && region <= 12,
-    "Name / city / region",
-  );
-  ensure(
-    v.lng != null &&
-      String(v.lng).trim() &&
-      lat >= 20.74 &&
-      lat <= 36.01 &&
-      lng >= -17.25 &&
-      lng <= -0.92,
+    v.lng != null && String(v.lng).trim() && lat >= 20.74 && lat <= 36.01 && lng >= -17.25 && lng <= -0.92,
     "GPS",
   );
   const slug =
@@ -158,12 +142,7 @@ export function validateSite(v: Record<string, unknown>, before?: Camp): Camp {
     phoneVerified = !!number && yes(v.phoneVerified),
     verified = yes(v.verified);
   ensure(!wa || phoneVerified, "WhatsApp");
-  const status =
-    v.status === "published"
-      ? "published"
-      : v.status === "archived"
-        ? "archived"
-        : "draft";
+  const status = v.status === "published" ? "published" : v.status === "archived" ? "archived" : "draft";
   const checked = now().slice(0, 10);
   return {
     name,
@@ -179,9 +158,7 @@ export function validateSite(v: Record<string, unknown>, before?: Camp): Camp {
     verifiedAt: verified ? checked : "",
     ...(before?.osm
       ? { osm: before.osm }
-      : /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(
-            str(v.source),
-          )
+      : /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(str(v.source))
         ? { osm: str(v.source).split("/").slice(-2).join("/") }
         : {}),
     ...(before?.partnerId ? { partnerId: before.partnerId } : {}),
@@ -263,13 +240,9 @@ async function deliverPhotos(db: Store, manual = false) {
         log.skipped++;
         continue;
       }
-      const bytes = await readFile(
-        join(process.cwd(), "public/camping/photos", filename),
-      );
+      const bytes = await readFile(join(process.cwd(), "public/camping/photos", filename));
       const optimized = cloud(
-        await uploadImage(
-          new File([new Uint8Array(bytes)], filename, { type: "image/webp" }),
-        ),
+        await uploadImage(new File([new Uint8Array(bytes)], filename, { type: "image/webp" })),
       );
       const res = await db.places.updateOne(filter, {
         $set: { "photos.$.optimized": optimized },
@@ -290,10 +263,7 @@ async function init() {
     db.places.createIndex({ slug: 1 }, { unique: true }),
     db.places.createIndex({ osm: 1 }, { unique: true, sparse: true }),
     db.places.createIndex({ status: 1, region: 1, city: 1 }),
-    db.places.createIndex(
-      { phone: 1 },
-      { unique: true, partialFilterExpression: { phone: { $gt: "" } } },
-    ),
+    db.places.createIndex({ phone: 1 }, { unique: true, partialFilterExpression: { phone: { $gt: "" } } }),
     db.requests.createIndex({ id: 1 }, { unique: true }),
     db.requests.createIndex({ status: 1, createdAt: -1 }),
     db.logs.createIndex({ time: -1 }),
@@ -318,11 +288,7 @@ async function init() {
       skipped: seed.length - result.upsertedCount,
       errors: [],
     });
-  await db.meta.updateOne(
-    { _id: revision },
-    { $setOnInsert: { at: new Date() } },
-    { upsert: true },
-  );
+  await db.meta.updateOne({ _id: revision }, { $setOnInsert: { at: new Date() } }, { upsert: true });
   return db;
 }
 async function store() {
@@ -343,12 +309,34 @@ function visible(site: Camp): Camp {
   }
   return publicData;
 }
+const partnerLinks = cache(async () => {
+  const d = (await connectToDatabase()).connection.db!;
+  const [requests, stays] = await Promise.all([
+    d
+      .collection("camping_requests")
+      .find(
+        { status: "approved", kind: { $ne: "report" }, slug: { $ne: "" }, account: { $type: "string" } },
+        { projection: { id: 1, account: 1, slug: 1 } },
+      )
+      .toArray(),
+    d
+      .collection("mt_stays")
+      .find(
+        { kind: "camp", publication: "published", campSlug: { $type: "string" } },
+        { projection: { owner: 1, campSlug: 1 } },
+      )
+      .toArray(),
+  ]);
+  return (c: Camp) => {
+    const r = c.partnerId && requests.find((x) => x.id === c.partnerId && x.slug === c.slug);
+    const booking = r && stays.find((x) => x.campSlug === c.slug && x.owner === r.account);
+    return { ...visible(c), official: !!r, ...(booking ? { bookingId: String(booking._id) } : {}) };
+  };
+});
 export const getPlaces = cache(async () => {
   const db = await store();
-  return (
-    await db.places.find({ status: "published" }, { projection }).toArray()
-  )
-    .map(visible)
+  return (await db.places.find({ status: "published" }, { projection }).toArray())
+    .map(await partnerLinks())
     .sort(
       (a, b) =>
         Number(!!b.photos.length) - Number(!!a.photos.length) ||
@@ -359,11 +347,8 @@ export const getPlaces = cache(async () => {
 });
 export const getCamp = cache(async (slug: string) => {
   const db = await store(),
-    row = await db.places.findOne(
-      { slug, status: "published" },
-      { projection },
-    );
-  return row ? visible(row) : null;
+    row = await db.places.findOne({ slug, status: "published" }, { projection });
+  return row ? (await partnerLinks())(row) : null;
 });
 export async function campingCount() {
   return (await store()).places.countDocuments({ status: "published" });
@@ -377,9 +362,8 @@ export async function adminState(): Promise<AdminState> {
   ]);
   return { places, requests, logs };
 }
-export async function apply(v: Record<string, unknown>) {
-  const kind =
-    v.kind === "report" ? "report" : v.kind === "claim" ? "claim" : "partner";
+export async function apply(v: Record<string, unknown>, account?: string, accountEmail?: string) {
+  const kind = v.kind === "report" ? "report" : v.kind === "claim" ? "claim" : "partner";
   const slug = str(v.slug),
     name = str(v.name),
     business = str(v.business),
@@ -389,16 +373,11 @@ export async function apply(v: Record<string, unknown>) {
   const contact = email(v.email),
     number = phone(v.phone);
   if (kind !== "report")
-    ensure(
-      contact && number && name && business && location && yes(v.consent),
-      "Contact",
-    );
-  ensure(
-    description && (!list(v.photos).length || yes(v.consent)),
-    "Description",
-  );
+    ensure(contact && number && name && business && location && yes(v.consent), "Contact");
+  ensure(description && (!list(v.photos).length || yes(v.consent)), "Description");
   const entry: RequestItem = {
     id: randomUUID(),
+    ...(kind !== "report" && account ? { account, accountEmail } : {}),
     kind,
     name,
     business,
@@ -422,6 +401,7 @@ export async function apply(v: Record<string, unknown>) {
       kind,
       slug,
       email: contact,
+      account,
       business,
       status: "pending",
     }))
@@ -432,12 +412,40 @@ export async function apply(v: Record<string, unknown>) {
 export async function manage(v: Record<string, unknown>) {
   const db = await store(),
     slug = str(v.slug);
+  if (v.action === "assign") {
+    const r = await db.requests.findOne({
+      id: str(v.id),
+      status: "approved",
+      kind: { $ne: "report" },
+      account: { $exists: false },
+    });
+    if (!r) throw new Invalid("Request");
+    const user = await (
+      await connectToDatabase()
+    ).connection
+      .db!.collection("users")
+      .findOne({ email: r.email.toLowerCase(), accountStatus: { $ne: "disabled" } });
+    if (!user) throw new Invalid("Account");
+    const target = r.slug || slug;
+    ensure(target, "Site");
+    const link = await db.places.updateOne(
+      { slug: target, $or: [{ partnerId: r.id }, { partnerId: { $exists: false } }] },
+      { $set: { partnerId: r.id, locked: true, updatedAt: now() } },
+    );
+    ensure(link.matchedCount, "Site");
+    await db.requests.updateOne(
+      { id: r.id, account: { $exists: false } },
+      { $set: { account: String(user._id), slug: target } },
+    );
+    return;
+  }
   if (v.action === "review") {
     const id = str(v.id),
       status = v.status === "approved" ? "approved" : "rejected";
     const entry = await db.requests.findOne({ id, status: "pending" });
     if (!entry) throw new Invalid("Request");
     const target = entry.slug || slug;
+    if (status === "approved" && entry.kind !== "report") ensure(target, "Site");
     if (status === "approved" && entry.kind !== "report" && target) {
       const linked = await db.places.updateOne(
         { slug: target, partnerId: { $exists: false } },
@@ -456,16 +464,9 @@ export async function manage(v: Record<string, unknown>) {
     const old = slug ? data.find((p) => p.slug === slug) : undefined;
     ensure(old ? old.updatedAt === v.updatedAt : !v.updatedAt, "Conflict");
     const site = validateSite(v, old);
-    ensure(
-      !data.some((p) => p.slug !== old?.slug && duplicate(site, p)),
-      "Duplicate",
-    );
+    ensure(!data.some((p) => p.slug !== old?.slug && duplicate(site, p)), "Duplicate");
     if (old)
-      ensure(
-        (await db.places.replaceOne({ slug, updatedAt: old.updatedAt }, site))
-          .matchedCount,
-        "Conflict",
-      );
+      ensure((await db.places.replaceOne({ slug, updatedAt: old.updatedAt }, site)).matchedCount, "Conflict");
     else await db.places.insertOne(site);
     return;
   }
@@ -488,8 +489,7 @@ export async function manage(v: Record<string, unknown>) {
     return;
   }
   const sync = v.action === "sync";
-  if (sync && process.env.VERCEL_ENV === "production")
-    after(() => deliverPhotos(db, true));
+  if (sync && process.env.VERCEL_ENV === "production") after(() => deliverPhotos(db, true));
   ensure(sync || v.action === "import", "Action");
   const rows = sync ? seed : list(v.rows);
   ensure(rows.length > 0 && rows.length <= 2000, "1–2000");
@@ -504,17 +504,10 @@ export async function manage(v: Record<string, unknown>) {
   const writes = [];
   for (const [i, row] of rows.entries()) {
     try {
-      const old = data.find(
-        (p) => p.slug === row.slug || (p.osm && p.osm === row.osm),
-      );
+      const old = data.find((p) => p.slug === row.slug || (p.osm && p.osm === row.osm));
       if (
         old &&
-        (!sync ||
-          old.locked ||
-          old.verified ||
-          old.status !== "published" ||
-          old.osm !== row.osm ||
-          !old.osm)
+        (!sync || old.locked || old.verified || old.status !== "published" || old.osm !== row.osm || !old.osm)
       ) {
         log.skipped++;
         continue;
@@ -528,9 +521,7 @@ export async function manage(v: Record<string, unknown>) {
             phoneVerified: false,
             whatsapp: "",
           });
-      const match = data.find(
-        (p) => p.slug !== old?.slug && duplicate(site, p),
-      );
+      const match = data.find((p) => p.slug !== old?.slug && duplicate(site, p));
       if (match) throw new Invalid("Duplicate · " + match.slug);
       if (old) {
         writes.push({
@@ -549,9 +540,7 @@ export async function manage(v: Record<string, unknown>) {
         data.push(site);
       }
     } catch (e) {
-      log.errors.push(
-        "#" + (i + 1) + " · " + (e instanceof Invalid ? e.message : "Invalid"),
-      );
+      log.errors.push("#" + (i + 1) + " · " + (e instanceof Invalid ? e.message : "Invalid"));
     }
   }
   if (writes.length) {

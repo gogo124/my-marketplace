@@ -19,7 +19,7 @@ export function TravelPostInterestButton({
   initialInterested,
   initialCount,
   isSignedIn,
-  onChange
+  onChange,
 }: TravelPostInterestButtonProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -56,14 +56,14 @@ export function TravelPostInterestButton({
       setCount(nextInterestedCount);
       onChange?.({
         interested: Boolean(data.interested),
-        interestedCount: nextInterestedCount
+        interestedCount: nextInterestedCount,
       });
       router.refresh();
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
           ? translateApiError(submissionError.message, locale)
-          : translateApiError("Unexpected error.", locale)
+          : translateApiError("Unexpected error.", locale),
       );
     } finally {
       setLoading(false);
@@ -83,14 +83,20 @@ export function TravelPostInterestButton({
         {loading
           ? locale === "ar"
             ? "جارٍ التحديث..."
-            : "Mise a jour..."
+            : locale === "en"
+              ? "Updating…"
+              : "Mise à jour…"
           : interested
             ? locale === "ar"
               ? `مهتم • ${count}`
-              : `Interesse • ${count}`
+              : locale === "en"
+                ? `Interested · ${count}`
+                : `Intéressé · ${count}`
             : locale === "ar"
               ? `أبدِ اهتمامك • ${count}`
-              : `Je suis interesse • ${count}`}
+              : locale === "en"
+                ? `Interested? · ${count}`
+                : `Je suis intéressé · ${count}`}
       </button>
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>

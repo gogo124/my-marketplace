@@ -44,6 +44,17 @@ export function StayNav({
           />
         </Link>
         <nav>
+          {links
+            .filter((l) => /^\/(camping|travel-partners|activities)(\?|$)/.test(l.href))
+            .map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={l.href.split("?")[0] === path ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            ))}
           <Link
             aria-current={path.startsWith("/stays") ? "page" : undefined}
             href={withLocale("/stays", lang)}
@@ -57,12 +68,14 @@ export function StayNav({
             <CalendarDays size={16} />
             {c.bookings}
           </Link>
-          {partner ? <Link
-            href={withLocale("/host/stays", lang)}
-            aria-current={path === "/host/stays" ? "page" : undefined}
-          >
-            {c.host}
-          </Link> : null}
+          {partner ? (
+            <Link
+              href={withLocale("/host/stays", lang)}
+              aria-current={path === "/host/stays" ? "page" : undefined}
+            >
+              {t("فضاء الشركاء", "Espace partenaire", "Partner dashboard")}
+            </Link>
+          ) : null}
         </nav>
         <div className="st-nav-actions">
           <label>
@@ -106,14 +119,23 @@ export function StayNav({
             }}
           >
             <Link href={withLocale("/dashboard/stays", lang)}>{c.bookings}</Link>
-            {partner ? <Link href={withLocale("/host/stays", lang)}>{c.host}</Link> : null}
+            {partner ? (
+              <Link href={withLocale("/host/stays", lang)}>
+                {t("فضاء الشركاء", "Espace partenaire", "Partner dashboard")}
+              </Link>
+            ) : null}
             {admin ? (
               <Link href={withLocale("/admin/stays", lang)}>
                 {t("إدارة الإقامات", "Gestion des séjours", "Stay management")}
               </Link>
             ) : null}
+            {admin && (
+              <Link href={withLocale("/admin/places", lang)}>
+                {t("إدارة المخيمات", "Gestion des campings", "Camping management")}
+              </Link>
+            )}
             {links.map((l) => (
-              <Link href={l.href} key={l.href}>
+              <Link prefetch={false} href={l.href} key={l.href}>
                 {l.label}
               </Link>
             ))}

@@ -1,0 +1,264 @@
+.trip-shell {
+  width: min(1200px, 92%);
+  margin: 26px auto 80px;
+  color: #18382f;
+  line-height: 1.65;
+}
+.trip-top {
+  position: relative;
+  isolation: isolate;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #103e32;
+  color: white;
+}
+.trip-top > img {
+  object-fit: cover;
+  object-position: center 53%;
+  z-index: -2;
+}
+.trip-top:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #082e26eb, #082e2640), linear-gradient(transparent, #092e27ad);
+}
+.trip-intro {
+  padding: clamp(23px, 5vw, 66px);
+  max-width: 790px;
+}
+.trip-intro span {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-weight: 700;
+}
+.trip-intro h1 {
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.25;
+  font-weight: 800;
+  margin: 12px 0;
+}
+.trip-intro a,
+.trip-sign a,
+.joinbox button,
+.trip-board button[type="submit"] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: #ae431c;
+  color: #fff;
+  border-radius: 14px;
+  font-weight: 700;
+  padding: 11px 20px;
+  transition: background 0.16s;
+}
+.trip-intro a,
+.trip-sign a {
+  margin-top: 19px;
+}
+.trip-top form input,
+.trip-top form select {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+}
+.trip-top form button {
+  background: #ad431f;
+}
+.trip-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+  gap: 32px;
+  align-items: start;
+  margin-top: 34px;
+}
+.trip-board > *,
+.trip-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trip-story,
+.trip-sign,
+.trip-board aside > form {
+  border: 1px solid #dde5df;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 5px 25px #123f3008;
+  overflow: hidden;
+}
+.trip-story {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+}
+.trip-photo {
+  position: relative;
+  min-height: 172px;
+  background: #dde8df;
+}
+.trip-photo img {
+  object-fit: cover;
+}
+.trip-photo b {
+  position: absolute;
+  top: 16px;
+  inset-inline-start: 12px;
+  background: #fffffff2;
+  padding: 7px 11px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.trip-content,
+.trip-sign {
+  padding: 24px;
+}
+.trip-content {
+  display: grid;
+  gap: 13px;
+  font-size: 14px;
+}
+.trip-content h2,
+.trip-sign h2 {
+  font-size: 23px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+.trip-content h2 span {
+  color: #ab451d;
+}
+.trip-row,
+.trip-meta,
+.joinbox form,
+.joinbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trip-row img {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+}
+.trip-meta:empty {
+  display: none;
+}
+.trip-meta span {
+  background: #ecf3ed;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.joinbox {
+  border-block: 1px solid #e5ebe6;
+  padding-block: 15px;
+  justify-content: space-between;
+}
+.joinbox > div:not(.trip-meta),
+.trip-meta {
+  width: 100%;
+}
+.joinbox button:disabled {
+  opacity: 0.55;
+}
+.joinbox button:hover,
+.trip-intro a:hover {
+  background: #88371b;
+}
+.joinbox input {
+  width: 75px;
+  padding: 10px;
+  border: 1px solid #bacbc2;
+  border-radius: 10px;
+}
+.joinbox summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.joinbox .trip-row,
+.joinbox form {
+  margin-top: 10px;
+}
+.joinbox .trip-row button:last-child {
+  background: #edf1ef;
+  color: #15382e;
+}
+.joinbox [role="status"]:empty {
+  display: none;
+}
+.trip-shell aside {
+  scroll-margin: 100px;
+}
+.trip-shell fieldset:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.trip-shell fieldset label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  min-width: 0;
+}
+.trip-shell fieldset :is(input, textarea, select) {
+  padding: 12px;
+  background: #f6f8f6;
+  border: 1px solid #d3dfd6;
+  border-radius: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.trip-shell :is(input, select, button, textarea, a):focus-visible {
+  outline: 3px solid #d78349;
+  outline-offset: 2px;
+}
+@media (max-width: 1020px) {
+  .trip-board {
+    grid-template-columns: 1fr;
+  }
+  .trip-board aside:target {
+    order: -1;
+  }
+  .trip-top form > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .trip-story {
+    grid-template-columns: 1fr;
+  }
+  .trip-content {
+    padding: 18px;
+  }
+  .trip-intro {
+    padding: 23px;
+  }
+  .trip-top form :is(input, select, button, a) {
+    font-size: 13px;
+    padding: 11px;
+  }
+  .trip-shell {
+    margin-top: 12px;
+  }
+}
+.trip-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.trip-tabs a {
+  background: white;
+  border-radius: 16px;
+  padding: 9px 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.trip-tabs a[aria-current] {
+  background: #103e32;
+  color: white;
+}
+.trip-board > section {
+  scroll-margin: 90px;
+}

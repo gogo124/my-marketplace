@@ -90,9 +90,36 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
           check(actor.partner, "denied", 403);
           const data = listing(p.stay),
             stamp = now();
+          if (actor.campOnly) check(data.kind === "camp", "denied", 403);
           if (!p.id) {
+            const campSlug = typeof p.campSlug === "string" ? p.campSlug : "";
+            if (actor.campOnly || campSlug) {
+              check(data.kind === "camp" && campSlug, "denied", 403);
+              const database = d.client.db("my-marketplace");
+              const grant = await database
+                .collection("camping_requests")
+                .findOne(
+                  { account: actor.id, status: "approved", kind: { $ne: "report" }, slug: campSlug },
+                  { session },
+                );
+              check(grant, "denied", 403);
+              const link = await database
+                .collection("camping_sites")
+                .updateOne(
+                  {
+                    slug: campSlug,
+                    partnerId: grant.id,
+                    status: "published",
+                    inventoryLinked: { $ne: true },
+                  },
+                  { $set: { inventoryLinked: true } },
+                  { session },
+                );
+              check(link.matchedCount && !(await d.stays.findOne({ campSlug }, { session })), "stale", 409);
+            }
             const stay: Stay = {
               ...data,
+              ...(campSlug ? { campSlug } : {}),
               _id: randomUUID(),
               owner: actor.id,
               publication: "review",
@@ -107,6 +134,7 @@ export async function execute(actor: Actor, input: unknown): Promise<Result> {
             return result(stay._id);
           }
           const old = await lock(d, session, id(p.id));
+          if (old.campSlug) check(data.kind === "camp", "denied", 403);
           check(old.owner === actor.id || actor.admin, "denied", 403);
           check(old.revision === p.revision, "stale", 409);
           check(old.publication !== "suspended" || actor.admin, "denied", 403);

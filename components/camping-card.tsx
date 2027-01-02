@@ -40,9 +40,7 @@ export function useSaved() {
     return () => window.removeEventListener("storage", read);
   }, []);
   function toggle(slug: string) {
-    const next = saved.includes(slug)
-      ? saved.filter((x) => x !== slug)
-      : [...saved, slug];
+    const next = saved.includes(slug) ? saved.filter((x) => x !== slug) : [...saved, slug];
     set(next);
     try {
       localStorage.setItem(storage, JSON.stringify(next));
@@ -50,12 +48,7 @@ export function useSaved() {
   }
   return { saved, toggle };
 }
-export function Actions({
-  c,
-  lang,
-  saved,
-  toggle,
-}: Props & ReturnType<typeof useSaved>) {
+export function Actions({ c, lang, saved, toggle }: Props & ReturnType<typeof useSaved>) {
   const t = translate(lang),
     [msg, set] = useState(""),
     active = saved.includes(c.slug);
@@ -93,6 +86,12 @@ export function Contact({ c, lang }: Props) {
   const t = translate(lang);
   return (
     <div className="cp-row cp-contact">
+      {c.official && <strong>✓ {t("Official partner", "Partenaire officiel", "شريك رسمي")}</strong>}
+      {c.bookingId && (
+        <Link className="cp-btn" href={"/stays/" + c.bookingId + "?lang=" + lang}>
+          {t("Book now", "Réserver", "احجز الآن")}
+        </Link>
+      )}
       {c.phoneVerified && c.phone && (
         <a className="cp-btn" href={"tel:" + c.phone}>
           <Phone size={15} />
@@ -110,12 +109,7 @@ export function Contact({ c, lang }: Props) {
           WhatsApp
         </a>
       )}
-      <a
-        className="cp-btn light"
-        href={directions(c)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a className="cp-btn light" href={directions(c)} target="_blank" rel="noopener noreferrer">
         <Navigation size={15} />
         {t("Directions", "Itinéraire", "الاتجاهات")}
       </a>
@@ -128,15 +122,10 @@ export function Media({ c, lang, large = false }: Props & { large?: boolean }) {
     p = c.photos[i],
     src = p?.optimized && !failed.includes(p.optimized) ? p.optimized : p?.url,
     t = translate(lang);
-  const color = ["#184937", "#365865", "#965331", "#716843", "#304943"][
-    c.slug.length % 5
-  ];
+  const color = ["#184937", "#365865", "#965331", "#716843", "#304943"][c.slug.length % 5];
   const step = (d: number) => idx((i + d + c.photos.length) % c.photos.length);
   return (
-    <figure
-      className={"cp-media" + (large ? " cp-large" : "")}
-      style={{ backgroundColor: color }}
-    >
+    <figure className={"cp-media" + (large ? " cp-large" : "")} style={{ backgroundColor: color }}>
       {p && !failed.includes(p.url) ? (
         <>
           <Image
@@ -145,11 +134,7 @@ export function Media({ c, lang, large = false }: Props & { large?: boolean }) {
             alt={p.title || c.name}
             fill
             priority={large}
-            sizes={
-              large
-                ? "(min-width:980px) 72vw, 100vw"
-                : "(min-width:980px) 30vw, 95vw"
-            }
+            sizes={large ? "(min-width:980px) 72vw, 100vw" : "(min-width:980px) 30vw, 95vw"}
             onError={() => fail((f) => [...f, src])}
           />
           <figcaption>
@@ -167,56 +152,30 @@ export function Media({ c, lang, large = false }: Props & { large?: boolean }) {
           </figcaption>
         </>
       ) : (
-        <div
-          className="cp-land"
-          aria-label={t("No photo yet", "Photo à venir", "لا توجد صورة بعد")}
-        >
-          <svg
-            viewBox="0 0 400 210"
-            preserveAspectRatio="xMidYMid slice"
-            fill="none"
-            aria-hidden
-          >
+        <div className="cp-land" aria-label={t("No photo yet", "Photo à venir", "لا توجد صورة بعد")}>
+          <svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden>
             <circle cx="260" cy="74" r="33" fill="#ffbb72" />
-            <path
-              fill="#ffffff17"
-              d="M0 95 84 34 188 113 228 87 303 113 375 30 400 58V210H0Z"
-            />
-            <path
-              fill="#041e2266"
-              d="m0 145 56-39 89 32 39-27 95 25 61-41 60 18v105H0Z"
-            />
+            <path fill="#ffffff17" d="M0 95 84 34 188 113 228 87 303 113 375 30 400 58V210H0Z" />
+            <path fill="#041e2266" d="m0 145 56-39 89 32 39-27 95 25 61-41 60 18v105H0Z" />
             <path fill="#05232080" d="M0 132Q75 185 220 152T400 129V220H0Z" />
-            <g
-              stroke="#fff6df"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+            <g stroke="#fff6df" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="m112 162 42-70m-9 0 41 70m-37-61 62 6 32 51-55 4h-76m37-34-17 34m17-34 17 34m-83-15v-39m-11 16 11-23 11 23h-7l10 14H69l10-14Z" />
             </g>
           </svg>
           <small dir="ltr">
-            {Math.abs(c.lat).toFixed(3)}° N &nbsp; {Math.abs(c.lng).toFixed(3)}°
-            W
+            {Math.abs(c.lat).toFixed(3)}° N &nbsp; {Math.abs(c.lng).toFixed(3)}° W
           </small>
         </div>
       )}
       {large && c.photos.length > 1 && (
         <div className="cp-switch" dir="ltr">
-          <button
-            aria-label={t("Previous", "Précédente", "السابقة")}
-            onClick={() => step(-1)}
-          >
+          <button aria-label={t("Previous", "Précédente", "السابقة")} onClick={() => step(-1)}>
             <ChevronLeft />
           </button>
           <span>
             {i + 1} / {c.photos.length}
           </span>
-          <button
-            aria-label={t("Next", "Suivante", "التالية")}
-            onClick={() => step(1)}
-          >
+          <button aria-label={t("Next", "Suivante", "التالية")} onClick={() => step(1)}>
             <ChevronRight />
           </button>
         </div>
@@ -263,12 +222,7 @@ export function Card({
     >
       <div className="cp-frame">
         <Media c={c} lang={lang} />
-        <Link
-          href={href}
-          prefetch={false}
-          className="cp-cover"
-          aria-label={c.name}
-        />
+        <Link href={href} prefetch={false} className="cp-cover" aria-label={c.name} />
         <Actions {...{ c, lang, ...save }} />
         {c.verified && (
           <span className="cp-badge">
@@ -279,18 +233,11 @@ export function Card({
       </div>
       <div className="cp-body">
         <div className="cp-meta">
-          <button
-            onClick={onChoose}
-            title={t("Show on map", "Voir la carte", "على الخريطة")}
-          >
+          <button onClick={onChoose} title={t("Show on map", "Voir la carte", "على الخريطة")}>
             <MapPin size={14} />
             {cityName(c, lang)}
           </button>
-          {km !== undefined ? (
-            <span>{km.toFixed(1)} km</span>
-          ) : (
-            regionName(c.region, lang)
-          )}
+          {km !== undefined ? <span>{km.toFixed(1)} km</span> : regionName(c.region, lang)}
         </div>
         <Link href={href} prefetch={false}>
           <h3 dir="auto">

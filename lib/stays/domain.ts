@@ -44,6 +44,7 @@ export type Listing = {
   fee: number;
 };
 export type Stay = Listing & {
+  campSlug?:string;
   _id: string;
   owner: string;
   publication: Publication;

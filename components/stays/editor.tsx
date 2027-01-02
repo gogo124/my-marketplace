@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ImagePlus, Plus, Trash2, X, ArrowUp, MapPin } from "lucide-react";
 import type { SiteLocale } from "@/lib/i18n";
@@ -152,6 +152,34 @@ export function Editor({
   lang: SiteLocale;
   finish: (saved: boolean) => void;
 }) {
+  type Place = { slug: string; name: string; city: string; lat: number; lng: number };
+  const [sites, available] = useState<Place[]>([]),
+    [campSlug, link] = useState(current?.campSlug || ""),
+    [only, restrict] = useState(false);
+  useEffect(() => {
+    if (current) return;
+    let active = true;
+    fetch("/api/camping/mine")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        available(data.sites);
+        restrict(data.only);
+        if (data.only && data.sites.length) {
+          const p = data.sites[0];
+          link(p.slug);
+          set((old) => ({ ...old, kind: "camp", name: p.name, town: p.city, lat: p.lat, lng: p.lng }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [current]);
+  function choose(p?: Place) {
+    link(p?.slug || "");
+    if (p) set((old) => ({ ...old, kind: "camp", name: p.name, town: p.city, lat: p.lat, lng: p.lng }));
+  }
   const [saved, setSaved] = useState(false);
   const [s, set] = useState<Draft>(() => current ?? blank()),
     [uploading, lock] = useState(false),
@@ -179,7 +207,13 @@ export function Editor({
       setError(message(lang, "period"));
       return;
     }
-    const done = await post({ action: "save", id: current?._id, revision: current?.revision, stay: s });
+    const done = await post({
+      action: "save",
+      campSlug,
+      id: current?._id,
+      revision: current?.revision,
+      stay: s,
+    });
     if (done) {
       setSaved(true);
       finish(true);
@@ -213,6 +247,27 @@ export function Editor({
         <section className="st-box st-stack">
           <h3>{t("بيانات المؤسسة", "L’hébergement", "Property details")}</h3>
           <div className="st-fields">
+            {!current && (only || sites.length > 0) && (
+              <label>
+                {t("المخيم المعتمد", "Camping approuvé", "Approved campsite")}
+                <select
+                  value={campSlug}
+                  required={only}
+                  onChange={(e) => choose(sites.find((x) => x.slug === e.target.value))}
+                >
+                  <option value="">
+                    {only
+                      ? t("اختر مخيماً معتمداً", "Choisir un camping", "Choose approved campsite")
+                      : t("إقامة مستقلة", "Autre hébergement", "Separate property")}
+                  </option>
+                  {sites.map((x) => (
+                    <option key={x.slug} value={x.slug}>
+                      {x.name} · {x.city}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               {t("الاسم", "Nom", "Property name")}
               <input
@@ -225,7 +280,11 @@ export function Editor({
             </label>
             <label>
               {t("النوع", "Type", "Type")}
-              <select value={s.kind} onChange={(e) => change({ kind: e.target.value as Draft["kind"] })}>
+              <select
+                disabled={!!campSlug || only}
+                value={s.kind}
+                onChange={(e) => change({ kind: e.target.value as Draft["kind"] })}
+              >
                 {kinds.map((k) => (
                   <option key={k} value={k}>
                     {c.kinds[k]}
@@ -304,8 +363,7 @@ export function Editor({
                 Google Maps
               </a>
             </div>
-            <LocationPicker lat={s.lat} lng={s.lng} lang={lang}
-              onSelect={(point) => change(point)} />
+            <LocationPicker lat={s.lat} lng={s.lng} lang={lang} onSelect={(point) => change(point)} />
             <label className="st-wide">
               {t("وصف الإقامة", "Description", "Description")}
               <textarea

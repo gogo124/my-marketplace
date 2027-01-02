@@ -20,11 +20,14 @@ export async function GET(request: Request) {
     const query: Record<string, unknown> = {};
 
     if (destination) {
-      query.destination = { $regex: destination, $options: "i" };
+      query.destination = {
+        $regex: destination.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        $options: "i",
+      };
     }
 
     if (city) {
-      query.city = { $regex: city, $options: "i" };
+      query.city = { $regex: city.slice(0, 100).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
     }
 
     if (date) {
@@ -42,7 +45,8 @@ export async function GET(request: Request) {
     }
 
     const posts = await TravelPost.find(query)
-      .populate("userId", "name email avatar sellerVerificationStatus verified")
+      .select("-pending -accepted -declined -interestedUserIds -phoneNumber")
+      .populate("userId", "name avatar sellerVerificationStatus verified")
       .sort({ createdAt: -1 });
 
     return NextResponse.json({ posts });
@@ -63,11 +67,14 @@ export async function POST(request: Request) {
     const rateLimit = checkRateLimit({
       key: `travel-post:${session.user.id}:${getRequestIdentity(request, session.user.id)}`,
       limit: 5,
-      windowMs: 60 * 60 * 1000
+      windowMs: 60 * 60 * 1000,
     });
 
     if (!rateLimit.allowed) {
-      return NextResponse.json({ error: "Too many travel post attempts. Please try again later." }, { status: 429 });
+      return NextResponse.json(
+        { error: "Too many travel post attempts. Please try again later." },
+        { status: 429 },
+      );
     }
 
     const formData = await request.formData();
@@ -79,7 +86,7 @@ export async function POST(request: Request) {
       date: formData.get("date"),
       description: formData.get("description"),
       phoneNumber: formData.get("phoneNumber"),
-      gender: formData.get("gender")
+      gender: formData.get("gender"),
     };
     const validation = validateTravelPostPayload(payload);
 
@@ -90,7 +97,7 @@ export async function POST(request: Request) {
     const imageValidationError = validateSubmittedImageUrls({
       urls: profileImages,
       maxFiles: 1,
-      label: "profile image"
+      label: "profile image",
     });
 
     if (imageValidationError) {
@@ -100,7 +107,7 @@ export async function POST(request: Request) {
     const coverImageValidationError = validateSubmittedImageUrls({
       urls: coverImages,
       maxFiles: 1,
-      label: "trip image"
+      label: "trip image",
     });
 
     if (coverImageValidationError) {
@@ -114,13 +121,36 @@ export async function POST(request: Request) {
       userId: session.user.id,
       destination: validation.data.destination,
       date: validation.data.date,
-      createdAt: { $gte: duplicateWindowStart }
+      createdAt: { $gte: duplicateWindowStart },
     }).select("_id");
 
     if (duplicatePost) {
-      return NextResponse.json({ error: "A similar travel post was already published recently." }, { status: 409 });
+      return NextResponse.json(
+        { error: "A similar travel post was already published recently." },
+        { status: 409 },
+      );
     }
+    const seats = Number(formData.get("seats") || 1),
+      duration = Number(formData.get("duration") || 1),
+      budget = Number(formData.get("budget") || 0);
+    if (
+      !Number.isInteger(seats) ||
+      seats < 1 ||
+      seats > 100 ||
+      !Number.isInteger(duration) ||
+      duration < 1 ||
+      duration > 365 ||
+      !Number.isFinite(budget) ||
+      budget < 0 ||
+      budget > 1e6
+    )
+      return NextResponse.json({ error: "Invalid trip details" }, { status: 400 });
     const post = await TravelPost.create({
+      seats,
+      duration,
+      budget,
+      transport: String(formData.get("transport") || "").slice(0, 60),
+      tripType: String(formData.get("tripType") || "").slice(0, 60),
       userId: session.user.id,
       destination: validation.data.destination,
       city: validation.data.city,
@@ -130,10 +160,10 @@ export async function POST(request: Request) {
       gender: validation.data.gender,
       profileImage: profileImages[0] || "",
       coverImage: coverImages[0] || "",
-      interestedUserIds: []
+      interestedUserIds: [],
     });
 
-    const populatedPost = await post.populate("userId", "name email avatar sellerVerificationStatus verified");
+    const populatedPost = await post.populate("userId", "name avatar sellerVerificationStatus verified");
 
     return NextResponse.json({ post: populatedPost }, { status: 201 });
   } catch (error) {

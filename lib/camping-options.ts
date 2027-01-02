@@ -1,8 +1,6 @@
 import type { SiteLocale } from "./i18n";
 
-export const translate =
-  (lang: SiteLocale) => (en: string, fr: string, ar: string) =>
-    ({ en, fr, ar })[lang];
+export const translate = (lang: SiteLocale) => (en: string, fr: string, ar: string) => ({ en, fr, ar })[lang];
 export function options(lang: SiteLocale) {
   const t = translate(lang);
   return {
@@ -55,11 +53,7 @@ export function units(lang: SiteLocale) {
     person: t("person/day", "personne/jour", "للشخص في اليوم"),
     tent: t("tent/day", "tente/jour", "للخيمة في اليوم"),
     caravan: t("caravan/night", "caravane/nuit", "للكرفان في الليلة"),
-    motorhome: t(
-      "motorhome/day",
-      "camping-car/jour",
-      "للمنزل المتنقل في اليوم",
-    ),
+    motorhome: t("motorhome/day", "camping-car/jour", "للمنزل المتنقل في اليوم"),
     night: t("night", "nuit", "لليلة"),
     pitch: t("pitch/night", "emplacement/nuit", "للموقع في الليلة"),
   };
@@ -116,8 +110,12 @@ export type Camp = Point & {
   aliases?: string[];
   locked?: boolean;
   partnerId?: string;
+  official?: boolean;
+  bookingId?: string;
 };
 export type RequestItem = {
+  account?: string;
+  accountEmail?: string;
   id: string;
   kind: "partner" | "claim" | "report";
   slug?: string;
@@ -152,9 +150,7 @@ export function distance(a: Point, b: Point) {
   const rad = Math.PI / 180,
     h =
       Math.sin(((a.lat - b.lat) * rad) / 2) ** 2 +
-      Math.cos(a.lat * rad) *
-        Math.cos(b.lat * rad) *
-        Math.sin(((a.lng - b.lng) * rad) / 2) ** 2;
+      Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((a.lng - b.lng) * rad) / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 export function norm(s: string) {
@@ -186,9 +182,7 @@ export function lookup(c: Camp) {
   );
 }
 export function moroccanNumber(raw: string) {
-  const value = raw
-    .replace(/[\s.()-]/g, "")
-    .replace(/^00212|^\+212|^212|^0/, "");
+  const value = raw.replace(/[\s.()-]/g, "").replace(/^00212|^\+212|^212|^0/, "");
   return /^[567]\d{8}$/.test(value) ? "+212" + value : "";
 }
 export function duplicate(a: Camp, b: Camp) {
@@ -206,15 +200,9 @@ export function rateNote(c: Camp, rate: Rate, lang: SiteLocale) {
   if (c.osm && c.name.toLowerCase().includes("cala iris"))
     return rate.amount === 85
       ? t("2 guests · Oct–May", "2 pers. · oct.–mai", "شخصان · أكتوبر إلى ماي")
-      : t(
-          "2 guests · Jun–Sep",
-          "2 pers. · juin–sept.",
-          "شخصان · يونيو إلى شتنبر",
-        );
-  if (c.name === "Camping Aourir")
-    return rate.note + " " + t("nights", "nuits", "ليال");
-  if (c.name === "Camp Amazigh")
-    return rate.note + " " + t("guest(s)", "pers.", "أشخاص");
+      : t("2 guests · Jun–Sep", "2 pers. · juin–sept.", "شخصان · يونيو إلى شتنبر");
+  if (c.name === "Camping Aourir") return rate.note + " " + t("nights", "nuits", "ليال");
+  if (c.name === "Camp Amazigh") return rate.note + " " + t("guest(s)", "pers.", "أشخاص");
   return rate.note;
 }
 export function missing(c: Camp) {
