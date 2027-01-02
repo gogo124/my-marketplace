@@ -261,17 +261,6 @@ export async function getAdminAnalyticsSummary() {
   };
 }
 
-export async function getAdminPlaces() {
-  await connectToDatabase();
-
-  const places = await Place.find({})
-    .populate("createdBy", "name email")
-    .sort({ createdAt: -1 })
-    .lean();
-
-  return serializeDocument(places);
-}
-
 export async function getAdminReports(status?: string) {
   await connectToDatabase();
 
