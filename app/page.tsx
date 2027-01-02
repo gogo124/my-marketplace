@@ -7,8 +7,6 @@ import { getPublishedActivities } from "@/lib/activity";
 import { getPublishedAffiliateProducts } from "@/lib/affiliate-products";
 import { ProductCard } from "@/components/product-card";
 import { getAuthSession } from "@/lib/auth";
-import { getPlaces } from "@/lib/camping";
-import { CampingCard } from "@/components/camping-card";
 import { FEATURES } from "@/lib/features";
 import { formatLocaleDate, getDirection, marketingCopy, resolveLocale, type SiteLocale, withLocale } from "@/lib/i18n";
 import { logServerError } from "@/lib/server-log";
@@ -30,19 +28,10 @@ const HOMEPAGE_IMAGES = {
     activities: "/images/activities.jpg"
   },
   fallback: {
-    place: "/images/featured-campsite.jpg",
     activity: "/images/featured-kayaking.jpg",
     travel: "/images/travel-partner.jpg"
   }
 } as const;
-
-type HomePlace = {
-  _id: string;
-  name: string;
-  city: string;
-  description: string;
-  image: string;
-};
 
 type HomeActivity = {
   _id: string;
@@ -61,20 +50,6 @@ function isMeaningfulText(value: unknown) {
 
 function resolveImage(value: unknown, fallback: string) {
   return typeof value === "string" && value.trim() ? value : fallback;
-}
-
-function sanitizePlace(place: any): HomePlace | null {
-  if (!place || !isMeaningfulText(place.name)) {
-    return null;
-  }
-
-  return {
-    _id: String(place._id),
-    name: String(place.name).replace(/\s+/g, " ").trim(),
-    city: isMeaningfulText(place.location) ? String(place.location).trim() : "",
-    description: isMeaningfulText(place.description) ? String(place.description).trim() : "",
-    image: resolveImage(place.image, HOMEPAGE_IMAGES.fallback.place)
-  };
 }
 
 function sanitizeActivity(activity: any): HomeActivity | null {
@@ -191,50 +166,6 @@ function FeatureStatCard({ title, description }: { title: string; description: s
 
 function isPresent<T>(value: T | null | undefined): value is T {
   return Boolean(value);
-}
-
-function PlacePreviewCard({
-  place,
-  locale,
-  cta,
-  locationFallback,
-  descriptionFallback
-}: {
-  place: HomePlace | null;
-  locale: SiteLocale;
-  cta: string;
-  locationFallback: string;
-  descriptionFallback: string;
-}) {
-  if (!place) {
-    return null;
-  }
-
-  return (
-    <Link
-      href={withLocale(`/camping/${place._id}`, locale)}
-      className="group overflow-hidden rounded-[2.25rem] border border-white/70 bg-white shadow-[0_24px_65px_rgba(15,61,46,0.11)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_32px_85px_rgba(15,61,46,0.18)]"
-    >
-      <div className="relative h-72 sm:h-80">
-        <Image
-          src={place.image}
-          alt={place.name}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 20vw"
-          className="object-cover transition duration-700 group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,16,12,0.08),rgba(2,16,12,0.82))]" />
-        <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">{place.city || locationFallback}</p>
-          <h4 className="mt-2 text-2xl font-black sm:text-3xl">{place.name}</h4>
-        </div>
-      </div>
-      <div className="space-y-5 p-5 sm:p-6">
-        <p className="line-clamp-3 text-sm leading-6 text-slate-600">{place.description || descriptionFallback}</p>
-        <span className="inline-flex rounded-full bg-[#0f3d2e] px-4 py-2 text-sm font-semibold text-white">{cta}</span>
-      </div>
-    </Link>
-  );
 }
 
 function TravelPreviewCard({
@@ -406,16 +337,10 @@ export default async function HomePage({
   const copy = marketingCopy[locale];
   const session = await getAuthSession().catch(() => null);
 
-  const [travelPosts, places, activitiesResult, heroSlides] = await Promise.all([
+  const [travelPosts, activitiesResult, heroSlides] = await Promise.all([
     FEATURES.travelPartners
       ? getTravelPosts({ limit: 5, userId: session?.user?.id }).catch((error) => {
           logServerError("page.home.travel-posts", error);
-          return [];
-        })
-      : Promise.resolve([]),
-    FEATURES.camping
-      ? getPlaces({ limit: 5 }).catch((error) => {
-          logServerError("page.home.places", error);
           return [];
         })
       : Promise.resolve([]),
@@ -438,10 +363,6 @@ export default async function HomePage({
     getPublishedAffiliateProducts({ recommended: true, limit: 4 }).catch(() => [])
   ]);
 
-  const [affiliateFeaturedCamping, affiliatePopularCamping, affiliateNewCamping, affiliateRecommendedCamping] = await Promise.all([
-    getPlaces({ featured: true, limit: 4 }).catch(() => []), getPlaces({ sort: "popular", limit: 4 }).catch(() => []), getPlaces({ sort: "newest", limit: 4 }).catch(() => []), getPlaces({ recommended: true, limit: 4 }).catch(() => [])
-  ]);
-  const featuredPlaces = places.map(sanitizePlace).filter(isPresent);
   const featuredActivities = activitiesResult.map(sanitizeActivity).filter(isPresent).slice(0, 5);
 
   const serviceRoutes = [

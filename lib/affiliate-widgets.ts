@@ -7,7 +7,7 @@ import { validateAffiliateWidgetEmbed } from "@/lib/affiliate-widget-embed";
 
 export const AFFILIATE_WIDGET_PROVIDERS = ["Viator", "GetYourGuide", "Tripadvisor", "Booking", "Other"] as const;
 export const AFFILIATE_WIDGET_TYPES = ["widget", "embed", "affiliate_link"] as const;
-export const AFFILIATE_WIDGET_PLACEMENTS = ["activities", "destinations", "camping"] as const;
+export const AFFILIATE_WIDGET_PLACEMENTS = ["activities", "destinations"] as const;
 const clean = (value: unknown) => typeof value === "string" ? value.trim() : "";
 const isHttpUrl = (value: string) => { try { const protocol = new URL(value).protocol; return protocol === "http:" || protocol === "https:"; } catch { return false; } };
 export type AffiliateWidgetInput = { name: string; provider: typeof AFFILIATE_WIDGET_PROVIDERS[number]; type: typeof AFFILIATE_WIDGET_TYPES[number]; placement: typeof AFFILIATE_WIDGET_PLACEMENTS[number]; destinationId: string | null; destinationSlug: string; embedCode: string; affiliateUrl: string; active: boolean };
@@ -29,7 +29,7 @@ export function validateAffiliateWidgetPayload(payload: unknown): { data: Affili
   if (type === "affiliate_link" && embedCode) return { error: "Affiliate links do not need embed code." };
   return { data: { name, provider, type, placement, destinationId: placement === "destinations" ? destinationId : null, destinationSlug: placement === "destinations" ? destinationSlug : "", embedCode, affiliateUrl, active } };
 }
-export async function getAffiliateWidgetsForAdmin() { await connectToDatabase(); return serializeDocument(await AffiliateWidget.find({}).sort({ createdAt: -1 }).lean()) as any[]; }
+export async function getAffiliateWidgetsForAdmin() { await connectToDatabase(); return serializeDocument(await AffiliateWidget.find({placement: {$in: AFFILIATE_WIDGET_PLACEMENTS}}).sort({ createdAt: -1 }).lean()) as any[]; }
 export async function getPublishedAffiliateWidgets(placement: AffiliateWidgetInput["placement"], destinationSlug = "", includeGlobal = true) {
   await connectToDatabase();
   const slug = destinationSlug.trim().toLowerCase();

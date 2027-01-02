@@ -4,7 +4,6 @@ import Conversation from "@/models/Conversation";
 import Lead from "@/models/Lead";
 import Listing from "@/models/Listing";
 import Message from "@/models/Message";
-import Place from "@/models/Place";
 import Report from "@/models/Report";
 import RentalItem from "@/models/RentalItem";
 import RenterProfile from "@/models/RenterProfile";
